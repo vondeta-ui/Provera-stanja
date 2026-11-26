@@ -630,7 +630,7 @@
       </div>
       <div id="codeError" class="error-msg"></div>
       <div class="hint">
-        Ukucaj šifru + <b>Enter</b> • <b>Enter</b> na prazno polje otvara pretragu po nazivu • <b>Tab</b> u količini prebacuje na sledeću kolonu (oficina → Lek → magacin → podrum), a <b>Enter</b> vraća na šifru.
+        Ukucaj šifru + <b>Enter</b> • <b>Enter</b> na prazno polje otvara pretragu po nazivu • <b>Tab</b> u količini prebacuje na sledeću kolonu (Oficina 1 → Oficina 2 → Magacin → Podrum/Hladnjaca), a <b>Enter</b> vraća na šifru.
       </div>
     </div>
 
@@ -649,10 +649,10 @@
             <th style="width: 75px;">duplo</th>
             <th>naziv</th>
             <th style="width: 75px;">sifra</th>
-            <th class="num" style="width: 76px;">oficina</th>
-            <th class="num" style="width: 76px;">Lek</th>
-            <th class="num" style="width: 76px;">magacin</th>
-            <th class="num" style="width: 76px;">podrum</th>
+            <th class="num" style="width: 82px;">Oficina 1</th>
+            <th class="num" style="width: 82px;">Oficina 2</th>
+            <th class="num" style="width: 82px;">Magacin</th>
+            <th class="num" style="width: 120px;">Podrum/Hladnjaca</th>
             <th class="num" style="width: 80px;">ukupno</th>
             <th class="num" style="width: 80px;">stanje</th>
             <th class="num" style="width: 80px;">razlika</th>
@@ -694,7 +694,7 @@
       </div>
       <div class="modal-body">
         <p style="margin-top:0; color:var(--muted);">
-          Učitaj nove Excel tabele za one apoteke koje želiš da ažuriraš. Za ostale će ostati sačuvani postojeći podaci i stari datum ažuriranja. Zatim preuzmi fajl <b>lageri.dat</b> i ubaci ga na GitHub pored <b>index.html</b>.
+          Učitaj nove Excel tabele za one apoteke koje želiš da ažuriraš. Za ostale će ostati sačuvani postojeći podataci i stari datum ažuriranja. Zatim preuzmi fajl <b>lageri.dat</b> i ubaci ga na GitHub pored <b>index.html</b>.
         </p>
 
         <div class="admin-grid">
@@ -1438,7 +1438,7 @@
         const ukupno = codeTotalQty.get(s) || 0;
         const stanje = parseNum(r.stanje);
         const cena = parseNum(r.cena);
-        const razlika = stanje - ukupno;
+        const razlika = ukupno - stanje;
         const vrednost = razlika * cena;
 
         return {
@@ -1598,10 +1598,10 @@
         duplo: r.duplo,
         naziv: r.naziv,
         sifra: isNaN(Number(r.sifra)) ? r.sifra : Number(r.sifra),
-        oficina: r.oficina === '' ? '' : parseNum(r.oficina),
-        Lek: r.lek === '' ? '' : parseNum(r.lek),
-        magacin: r.magacin === '' ? '' : parseNum(r.magacin),
-        podrum: r.podrum === '' ? '' : parseNum(r.podrum),
+        'Oficina 1': r.oficina === '' ? '' : parseNum(r.oficina),
+        'Oficina 2': r.lek === '' ? '' : parseNum(r.lek),
+        'Magacin': r.magacin === '' ? '' : parseNum(r.magacin),
+        'Podrum/Hladnjaca': r.podrum === '' ? '' : parseNum(r.podrum),
         ukupno: formatNum(r.ukupno, 3),
         stanje: formatNum(r.stanje, 3),
         razlika: formatNum(r.razlika, 3),
@@ -1615,10 +1615,10 @@
         { wch: 10 },
         { wch: 42 },
         { wch: 10 },
-        { wch: 10 },
-        { wch: 10 },
-        { wch: 10 },
-        { wch: 10 },
+        { wch: 11 },
+        { wch: 11 },
+        { wch: 11 },
+        { wch: 18 },
         { wch: 10 },
         { wch: 10 },
         { wch: 10 },
