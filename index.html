@@ -171,11 +171,16 @@
       background: var(--danger-bg);
     }
 
+    button.btn-xs {
+      padding: 3px 8px;
+      font-size: 11.5px;
+    }
+
     input[type="file"] {
       display: none;
     }
 
-    /* Izbor lagera 1, 2, 3, 4 */
+    /* Izbor apoteke 1, 2, 3, 4 */
     .warehouses-bar {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -265,6 +270,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 16px;
+      align-items: center;
       margin-bottom: 10px;
       padding: 8px 14px;
       background: var(--card);
@@ -278,6 +284,7 @@
     }
 
     .table-container {
+      position: relative;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -299,14 +306,114 @@
       color: #1f2328;
       font-weight: 700;
       text-align: left;
-      padding: 8px 6px;
+      padding: 6px 6px;
       border-bottom: 2px solid var(--border);
       border-right: 1px solid var(--border);
       z-index: 10;
+      user-select: none;
     }
 
     thead th.num, tbody td.num {
       text-align: right;
+    }
+
+    .th-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    thead th.num .th-inner {
+      justify-content: flex-end;
+    }
+
+    .th-sort-btn {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 3px;
+      border-radius: 4px;
+    }
+
+    .th-sort-btn:hover {
+      background: #dce4ec;
+    }
+
+    .sort-indicator {
+      font-size: 10px;
+      color: var(--primary);
+      min-width: 10px;
+      display: inline-block;
+    }
+
+    .th-filter-btn {
+      background: transparent;
+      color: #6e7781;
+      border: 1px solid transparent;
+      padding: 1px 4px;
+      font-size: 11px;
+      border-radius: 4px;
+      line-height: 1.2;
+    }
+
+    .th-filter-btn:hover {
+      background: #dce4ec;
+      color: #1f2328;
+    }
+
+    .th-filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Filter popover */
+    .filter-popover {
+      position: fixed;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+      padding: 10px;
+      width: 240px;
+      z-index: 3000;
+      display: none;
+      font-weight: normal;
+      white-space: normal;
+    }
+
+    .filter-popover-title {
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--primary);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .filter-popover select,
+    .filter-popover input[type="text"] {
+      width: 100%;
+      padding: 6px 8px;
+      font-size: 12.5px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      margin-bottom: 8px;
+      outline: none;
+    }
+
+    .filter-popover select:focus,
+    .filter-popover input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    .filter-popover-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 4px;
     }
 
     tbody tr {
@@ -404,7 +511,7 @@
     .modal-box {
       background: #fff;
       width: 94%;
-      max-width: 820px;
+      max-width: 850px;
       border-radius: 10px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
       border: 1px solid var(--border);
@@ -452,7 +559,26 @@
       border: 2px solid var(--primary);
       border-radius: 6px;
       outline: none;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
+    }
+
+    .modal-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      vertical-align: middle;
+      margin-right: 4px;
+      border: 1px solid rgba(0,0,0,0.15);
     }
 
     .modal-results {
@@ -470,6 +596,38 @@
       grid-template-columns: 80px 1fr 95px 95px;
       gap: 10px;
       align-items: center;
+      transition: background 0.1s;
+    }
+
+    /* Nijansa crvene za stanje izmedju -0.09 i 0.09 */
+    .dropdown-item.item-zero-stock {
+      background: #fff0ef;
+    }
+    .dropdown-item.item-zero-stock:hover {
+      background: #ffe0de;
+    }
+    .dropdown-item.item-zero-stock.active {
+      background: #ffd3d0;
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+    }
+
+    /* Nijansa zelene ako je artikal vec ukucan u tabelu */
+    .dropdown-item.item-entered {
+      background: #e6f7ec;
+    }
+    .dropdown-item.item-entered:hover {
+      background: #d3f0dd;
+    }
+    .dropdown-item.item-entered.active {
+      background: #bfe8ce;
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+    }
+
+    /* Ako je i vec ukucan i stanje oko 0 */
+    .dropdown-item.item-entered.item-zero-stock {
+      border-left: 4px solid #e05252;
     }
 
     .dropdown-item:hover, .dropdown-item.active {
@@ -551,9 +709,9 @@
   <div id="loginScreen" class="login-screen">
     <div class="login-card">
       <h2>🔒 Pristup popisu</h2>
-      <p>Unesi lozinku za otključavanje lagera apoteka ili uđi u Admin režim za prvo postavljanje.</p>
+      <p>Unesi lozinku za otključavanje apoteka ili uđi u Admin režim za prvo postavljanje.</p>
       <input type="password" id="loginPasswordInput" placeholder="Unesi lozinku..." onkeydown="if(event.key==='Enter') handleLogin()" />
-      <button type="button" onclick="handleLogin()">Otključaj lagere</button>
+      <button type="button" onclick="handleLogin()">Otključaj apoteke</button>
       <div id="loginError" class="error-msg" style="margin-top:10px;"></div>
       <div style="margin-top:14px; text-align:center;">
         <a href="#" onclick="enterAdminSetupMode(event)" style="color:var(--muted); font-size:12px;">Prvo postavljanje / Admin kreiranje lageri.dat fajla</a>
@@ -566,11 +724,11 @@
     <div class="top-bar">
       <div class="top-bar-left">
         <h1>Provera stanja i popis</h1>
-        <span id="catalogStatus" class="badge">Izaberi lager (1–4)</span>
+        <span id="catalogStatus" class="badge">Izaberi apoteku (1–4)</span>
       </div>
       <div class="top-bar-right">
-        <button class="btn-secondary" onclick="refreshOnlineData()" title="Ponovo preuzmi najnovije lagere sa servera">
-          🔄 Osveži lagere
+        <button class="btn-secondary" onclick="refreshOnlineData()" title="Ponovo preuzmi najnovije podatke sa servera">
+          🔄 Osveži apoteke
         </button>
 
         <label class="file-label" for="importFile" title="Ručno učitavanje tabele sa tvog računara">
@@ -596,22 +754,22 @@
       </div>
     </div>
 
-    <!-- Kartice za izbor lagera 1, 2, 3, 4 -->
+    <!-- Kartice za izbor apoteke 1, 2, 3, 4 -->
     <div class="warehouses-bar" id="warehousesBar">
       <div class="wh-card empty" id="whCard_1" onclick="selectWarehouse('1')">
-        <div class="wh-title"><span>Lager 1</span><span id="whCount_1"></span></div>
+        <div class="wh-title"><span>Apoteka 1</span><span id="whCount_1"></span></div>
         <div class="wh-meta" id="whDate_1">Nije učitano na server</div>
       </div>
       <div class="wh-card empty" id="whCard_2" onclick="selectWarehouse('2')">
-        <div class="wh-title"><span>Lager 2</span><span id="whCount_2"></span></div>
+        <div class="wh-title"><span>Apoteka 2</span><span id="whCount_2"></span></div>
         <div class="wh-meta" id="whDate_2">Nije učitano na server</div>
       </div>
       <div class="wh-card empty" id="whCard_3" onclick="selectWarehouse('3')">
-        <div class="wh-title"><span>Lager 3</span><span id="whCount_3"></span></div>
+        <div class="wh-title"><span>Apoteka 3</span><span id="whCount_3"></span></div>
         <div class="wh-meta" id="whDate_3">Nije učitano na server</div>
       </div>
       <div class="wh-card empty" id="whCard_4" onclick="selectWarehouse('4')">
-        <div class="wh-title"><span>Lager 4</span><span id="whCount_4"></span></div>
+        <div class="wh-title"><span>Apoteka 4</span><span id="whCount_4"></span></div>
         <div class="wh-meta" id="whDate_4">Nije učitano na server</div>
       </div>
     </div>
@@ -636,33 +794,34 @@
 
     <div class="summary-bar">
       <div class="summary-item">Ukupno stavki: <span id="sumRows">0</span></div>
+      <div class="summary-item" id="filteredCountWrap" style="display:none;">Prikazano: <span id="sumFilteredRows">0</span></div>
       <div class="summary-item">Ukupna razlika (din): <span id="sumDiffVal">0.00</span></div>
       <div class="summary-item">Manjak (din): <span id="sumMinusVal" style="color:var(--danger)">0.00</span></div>
       <div class="summary-item">Višak (din): <span id="sumPlusVal" style="color:var(--success)">0.00</span></div>
+      <button type="button" id="resetViewBtn" class="btn-secondary btn-xs" style="display:none; margin-left:auto;" onclick="resetSortAndFilters()">
+        ✕ Poništi filtere i sortiranje
+      </button>
     </div>
 
     <div class="table-container">
       <table>
-        <thead>
-          <tr>
-            <th style="width: 36px;">#</th>
-            <th style="width: 75px;">duplo</th>
-            <th>naziv</th>
-            <th style="width: 75px;">sifra</th>
-            <th class="num" style="width: 82px;">Oficina 1</th>
-            <th class="num" style="width: 82px;">Oficina 2</th>
-            <th class="num" style="width: 82px;">Magacin</th>
-            <th class="num" style="width: 120px;">Podrum/Hladnjaca</th>
-            <th class="num" style="width: 80px;">ukupno</th>
-            <th class="num" style="width: 80px;">stanje</th>
-            <th class="num" style="width: 80px;">razlika</th>
-            <th class="num" style="width: 85px;">cena</th>
-            <th class="num" style="width: 95px;">vrednost</th>
-            <th style="width: 36px;"></th>
-          </tr>
-        </thead>
+        <thead id="tableHead"></thead>
         <tbody id="tableBody"></tbody>
       </table>
+    </div>
+  </div>
+
+  <!-- Popover za filtriranje kolone -->
+  <div id="filterPopover" class="filter-popover">
+    <div class="filter-popover-title">
+      <span id="filterPopoverTitle">Filter</span>
+      <span style="cursor:pointer; color:#666;" onclick="closeFilterPopover()">✕</span>
+    </div>
+    <select id="filterOperator"></select>
+    <input type="text" id="filterValueInput" placeholder="Vrednost..." onkeydown="if(event.key==='Enter') applyCurrentFilter()" />
+    <div class="filter-popover-actions">
+      <button type="button" class="btn-danger btn-xs" onclick="clearCurrentFilter()">Obriši</button>
+      <button type="button" class="btn-xs" onclick="applyCurrentFilter()">Primeni</button>
     </div>
   </div>
 
@@ -680,16 +839,20 @@
           placeholder="Unesi delove naziva odvojene razmakom... (↑ ↓ za izbor, Enter za unos, Esc za izlaz)"
           autocomplete="off"
         />
+        <div class="modal-legend">
+          <span><span class="legend-dot" style="background:#e6f7ec;"></span>Već ukucano u tabelu</span>
+          <span><span class="legend-dot" style="background:#fff0ef;"></span>Stanje između -0.09 i 0.09</span>
+        </div>
         <div id="modalResults" class="modal-results"></div>
       </div>
     </div>
   </div>
 
-  <!-- Admin Modal za pakovanje i šifrovanje lagera 1-4 -->
+  <!-- Admin Modal za pakovanje i šifrovanje apoteka 1-4 -->
   <div id="adminModal" class="modal-overlay" onclick="if(event.target===this) closeAdminModal()">
     <div class="modal-box">
       <div class="modal-header">
-        <h2>⚙️ Admin: Priprema zaštićenog paketa lagera (lageri.dat)</h2>
+        <h2>⚙️ Admin: Priprema zaštićenog paketa apoteka (lageri.dat)</h2>
         <button type="button" class="modal-close" onclick="closeAdminModal()">✕</button>
       </div>
       <div class="modal-body">
@@ -699,28 +862,28 @@
 
         <div class="admin-grid">
           <div class="admin-slot">
-            <h3>Lager 1</h3>
+            <h3>Apoteka 1</h3>
             <div class="admin-slot-status" id="adminStatus_1">Nema podataka</div>
             <label class="file-label" for="adminFile_1">📂 Izaberi Excel za 1</label>
             <input type="file" id="adminFile_1" accept=".xlsx,.xls,.csv" onchange="handleAdminFileUpload('1', this)" />
           </div>
 
           <div class="admin-slot">
-            <h3>Lager 2</h3>
+            <h3>Apoteka 2</h3>
             <div class="admin-slot-status" id="adminStatus_2">Nema podataka</div>
             <label class="file-label" for="adminFile_2">📂 Izaberi Excel za 2</label>
             <input type="file" id="adminFile_2" accept=".xlsx,.xls,.csv" onchange="handleAdminFileUpload('2', this)" />
           </div>
 
           <div class="admin-slot">
-            <h3>Lager 3</h3>
+            <h3>Apoteka 3</h3>
             <div class="admin-slot-status" id="adminStatus_3">Nema podataka</div>
             <label class="file-label" for="adminFile_3">📂 Izaberi Excel za 3</label>
             <input type="file" id="adminFile_3" accept=".xlsx,.xls,.csv" onchange="handleAdminFileUpload('3', this)" />
           </div>
 
           <div class="admin-slot">
-            <h3>Lager 4</h3>
+            <h3>Apoteka 4</h3>
             <div class="admin-slot-status" id="adminStatus_4">Nema podataka</div>
             <label class="file-label" for="adminFile_4">📂 Izaberi Excel za 4</label>
             <input type="file" id="adminFile_4" accept=".xlsx,.xls,.csv" onchange="handleAdminFileUpload('4', this)" />
@@ -743,6 +906,22 @@
     const STORAGE_CATALOG_KEY = 'apoteka_popis_catalog_v2';
     const STORAGE_CATALOG_META_KEY = 'apoteka_popis_catalog_meta_v2';
     const STORAGE_ROWS_KEY = 'apoteka_popis_rows_v2';
+
+    const COLUMNS = [
+      { key: 'rowNum', label: '#', type: 'number', width: '48px' },
+      { key: 'duplo', label: 'duplo', type: 'text', width: '82px' },
+      { key: 'naziv', label: 'naziv', type: 'text', width: '' },
+      { key: 'sifra', label: 'sifra', type: 'code', width: '82px' },
+      { key: 'oficina', label: 'Oficina 1', type: 'number', width: '90px', num: true },
+      { key: 'lek', label: 'Oficina 2', type: 'number', width: '90px', num: true },
+      { key: 'magacin', label: 'Magacin', type: 'number', width: '90px', num: true },
+      { key: 'podrum', label: 'Podrum/Hladnjaca', type: 'number', width: '132px', num: true },
+      { key: 'ukupno', label: 'ukupno', type: 'number', width: '86px', num: true },
+      { key: 'stanje', label: 'stanje', type: 'number', width: '86px', num: true },
+      { key: 'razlika', label: 'razlika', type: 'number', width: '86px', num: true },
+      { key: 'cena', label: 'cena', type: 'number', width: '88px', num: true },
+      { key: 'vrednost', label: 'vrednost', type: 'number', width: '98px', num: true }
+    ];
 
     let currentPassword = '';
     let decryptedBundle = {
@@ -767,13 +946,20 @@
     let filteredResults = [];
     let activeDropdownIndex = 0;
 
+    // Stanje za sortiranje i filtriranje
+    let sortState = { key: null, dir: null }; // dir: 'asc' | 'desc' | null
+    let columnFilters = {}; // { [key]: { op: string, val: string } }
+    let activeFilterColKey = null;
+
     const codeInput = document.getElementById('codeInput');
     const codeError = document.getElementById('codeError');
     const nameModal = document.getElementById('nameModal');
     const nameSearchInput = document.getElementById('nameSearchInput');
     const modalResults = document.getElementById('modalResults');
+    const tableHead = document.getElementById('tableHead');
     const tableBody = document.getElementById('tableBody');
     const catalogStatus = document.getElementById('catalogStatus');
+    const filterPopover = document.getElementById('filterPopover');
 
     // --- Kriptografija (AES-GCM 256-bit) ---
     function arrayBufferToBase64(buffer) {
@@ -902,7 +1088,7 @@
         restoreLocalSession();
       } catch (e) {
         localStorage.removeItem(STORAGE_PASS_KEY);
-        errDiv.textContent = 'Pogrešna lozinka ili oštećen fajl sa lagerima.';
+        errDiv.textContent = 'Pogrešna lozinka ili oštećen fajl sa podacima.';
         errDiv.style.display = 'block';
       }
     }
@@ -938,9 +1124,9 @@
         if (selectedWarehouseId && decryptedBundle.warehouses[selectedWarehouseId]) {
           selectWarehouse(selectedWarehouseId, true);
         }
-        alert('Lageri su uspešno osveženi sa servera.');
+        alert('Podaci za apoteke su uspešno osveženi sa servera.');
       } catch (e) {
-        alert('Greška pri osvežavanju lagera: ' + e.message);
+        alert('Greška pri osvežavanju podataka: ' + e.message);
       }
     }
 
@@ -968,7 +1154,7 @@
     function selectWarehouse(id, silent = false) {
       const wh = decryptedBundle.warehouses ? decryptedBundle.warehouses[id] : null;
       if (!wh || !wh.items || wh.items.length === 0) {
-        if (!silent) alert(`Lager ${id} trenutno nema učitane podatke.`);
+        if (!silent) alert(`Apoteka ${id} trenutno nema učitane podatke.`);
         return;
       }
 
@@ -983,12 +1169,11 @@
       try {
         localStorage.setItem(STORAGE_CATALOG_KEY, JSON.stringify(wh.items));
         localStorage.setItem(STORAGE_CATALOG_META_KEY, JSON.stringify({
-          label: `Lager ${id}`,
+          label: `Apoteka ${id}`,
           updatedAt: wh.updatedAt
         }));
       } catch (e) {}
 
-      // Ažuriraj cene i knjižno stanje na već unetim stavkama u popisu
       rows.forEach(r => {
         const found = catalogMap.get(String(r.sifra));
         if (found) {
@@ -1000,7 +1185,7 @@
 
       saveState();
       renderWarehouseCards();
-      updateCatalogBadge(`Lager ${id} (${wh.updatedAt})`);
+      updateCatalogBadge(`Apoteka ${id} (${wh.updatedAt})`);
       renderTable();
       codeInput.focus();
     }
@@ -1092,13 +1277,13 @@
     async function generateAndDownloadPackage() {
       const pass = document.getElementById('adminPasswordInput').value.trim();
       if (!pass) {
-        alert('Unesi lozinku kojom će apoteke otključavati lagere.');
+        alert('Unesi lozinku kojom će apoteke otključavati podatke.');
         return;
       }
 
       const hasAny = ['1', '2', '3', '4'].some(id => adminDraftWarehouses[id] && adminDraftWarehouses[id].items.length > 0);
       if (!hasAny) {
-        alert('Učitaj bar jedan lager (1, 2, 3 ili 4) pre čuvanja.');
+        alert('Učitaj bar jednu apoteku (1, 2, 3 ili 4) pre čuvanja.');
         return;
       }
 
@@ -1180,7 +1365,8 @@
           rebuildCatalogMap();
           if (savedMeta) {
             const meta = JSON.parse(savedMeta);
-            updateCatalogBadge(`${meta.label} (${meta.updatedAt})`);
+            const cleanLabel = meta.label ? meta.label.replace(/^Lager\s+/i, 'Apoteka ') : 'Lokalni fajl';
+            updateCatalogBadge(`${cleanLabel} (${meta.updatedAt})`);
           }
         }
       } catch (e) {}
@@ -1199,7 +1385,7 @@
       catalogStatus.textContent = text ? `${text} • ${catalog.length} art.` : `Učitano artikala: ${catalog.length}`;
     }
 
-    // Lokalni Excel import (rezervna opcija)
+    // Lokalni Excel import
     document.getElementById('importFile').addEventListener('change', function (e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -1264,7 +1450,7 @@
         }
 
         if (catalog.length === 0) {
-          codeError.textContent = 'Prvo izaberi lager (1–4) gore ili učitaj lokalni Excel.';
+          codeError.textContent = 'Prvo izaberi apoteku (1–4) gore ili učitaj lokalni Excel.';
           codeError.style.display = 'block';
           return;
         }
@@ -1274,7 +1460,7 @@
           codeError.style.display = 'none';
           selectItem(exactItem);
         } else {
-          codeError.textContent = `Šifra "${rawCode}" nije pronađena u izabranom lageru. Pritisni Enter na prazno polje za pretragu po nazivu.`;
+          codeError.textContent = `Šifra "${rawCode}" nije pronađena u izabranoj apoteci. Pritisni Enter na prazno polje za pretragu po nazivu.`;
           codeError.style.display = 'block';
           this.select();
         }
@@ -1284,7 +1470,7 @@
     // Modal za pretragu po nazivu
     function openNameModal() {
       if (catalog.length === 0) {
-        alert('Prvo izaberi lager (1–4) gore ili učitaj lokalni Excel.');
+        alert('Prvo izaberi apoteku (1–4) gore ili učitaj lokalni Excel.');
         return;
       }
       codeError.style.display = 'none';
@@ -1374,14 +1560,27 @@
         return;
       }
 
-      modalResults.innerHTML = filteredResults.map((item, idx) => `
-        <div class="dropdown-item ${idx === activeDropdownIndex ? 'active' : ''}" onclick="selectItemFromModal(${idx})">
-          <div class="code">${escapeHtml(item.sifra)}</div>
-          <div class="name">${escapeHtml(item.naziv)}</div>
-          <div class="meta">Stanje: <b>${item.stanje}</b></div>
-          <div class="meta">Cena: <b>${item.cena}</b></div>
-        </div>
-      `).join('');
+      const enteredCodes = new Set(rows.map(r => String(r.sifra).trim()));
+
+      modalResults.innerHTML = filteredResults.map((item, idx) => {
+        const isEntered = enteredCodes.has(String(item.sifra).trim());
+        const st = parseNum(item.stanje);
+        const isZeroStock = st >= -0.09 && st <= 0.09;
+
+        const classes = ['dropdown-item'];
+        if (isZeroStock) classes.push('item-zero-stock');
+        if (isEntered) classes.push('item-entered');
+        if (idx === activeDropdownIndex) classes.push('active');
+
+        return `
+          <div class="${classes.join(' ')}" onclick="selectItemFromModal(${idx})">
+            <div class="code">${escapeHtml(item.sifra)}</div>
+            <div class="name">${escapeHtml(item.naziv)}</div>
+            <div class="meta">Stanje: <b>${item.stanje}</b></div>
+            <div class="meta">Cena: <b>${item.cena}</b></div>
+          </div>
+        `;
+      }).join('');
     }
 
     function selectItemFromModal(idx) {
@@ -1419,6 +1618,255 @@
       }
     }
 
+    // --- Zaglavlja, Sort i Filter ---
+    function renderTableHeader() {
+      const colsHtml = COLUMNS.map(col => {
+        const isSorted = sortState.key === col.key && sortState.dir;
+        const sortArrow = isSorted ? (sortState.dir === 'asc' ? '▲' : '▼') : '';
+        const hasFilter = Boolean(columnFilters[col.key]);
+        const styleAttr = col.width ? `style="width: ${col.width};"` : '';
+        const classAttr = col.num ? 'class="num"' : '';
+
+        return `
+          <th ${classAttr} ${styleAttr}>
+            <div class="th-inner">
+              <span class="th-sort-btn" onclick="toggleSort('${col.key}')" title="Klikni za sortiranje">
+                <span>${col.label}</span>
+                <span class="sort-indicator">${sortArrow}</span>
+              </span>
+              <button
+                type="button"
+                class="th-filter-btn ${hasFilter ? 'active' : ''}"
+                onclick="openFilterPopover(event, '${col.key}')"
+                title="Filtriraj kolonu ${col.label}"
+              >▾</button>
+            </div>
+          </th>
+        `;
+      }).join('');
+
+      tableHead.innerHTML = `<tr>${colsHtml}<th style="width: 36px;"></th></tr>`;
+    }
+
+    function toggleSort(key) {
+      if (sortState.key !== key) {
+        sortState = { key, dir: 'asc' };
+      } else if (sortState.dir === 'asc') {
+        sortState = { key, dir: 'desc' };
+      } else {
+        sortState = { key: null, dir: null };
+      }
+      renderTable();
+    }
+
+    function openFilterPopover(event, colKey) {
+      event.stopPropagation();
+      activeFilterColKey = colKey;
+      const col = COLUMNS.find(c => c.key === colKey);
+      if (!col) return;
+
+      document.getElementById('filterPopoverTitle').textContent = `Filter: ${col.label}`;
+      const opSelect = document.getElementById('filterOperator');
+      const valInput = document.getElementById('filterValueInput');
+
+      if (col.type === 'number') {
+        opSelect.innerHTML = `
+          <option value="eq">Jednako (=)</option>
+          <option value="neq">Različito (≠)</option>
+          <option value="gt">Veće od (&gt;)</option>
+          <option value="gte">Veće ili jednako (≥)</option>
+          <option value="lt">Manje od (&lt;)</option>
+          <option value="lte">Manje ili jednako (≤)</option>
+          <option value="empty">Prazno (0)</option>
+          <option value="notempty">Popunjeno (≠ 0)</option>
+        `;
+      } else {
+        opSelect.innerHTML = `
+          <option value="contains">Sadrži tekst</option>
+          <option value="equals">Tačno jednako</option>
+          <option value="notcontains">Ne sadrži</option>
+          <option value="empty">Prazno</option>
+          <option value="notempty">Nije prazno</option>
+        `;
+      }
+
+      const existing = columnFilters[colKey];
+      if (existing) {
+        opSelect.value = existing.op;
+        valInput.value = existing.val || '';
+      } else {
+        opSelect.selectedIndex = 0;
+        valInput.value = '';
+      }
+
+      toggleFilterInputVisibility();
+      opSelect.onchange = toggleFilterInputVisibility;
+
+      const btnRect = event.currentTarget.getBoundingClientRect();
+      filterPopover.style.display = 'block';
+      const popWidth = 240;
+      let left = btnRect.left;
+      if (left + popWidth > window.innerWidth - 12) {
+        left = window.innerWidth - popWidth - 12;
+      }
+      if (left < 12) left = 12;
+
+      filterPopover.style.left = `${left}px`;
+      filterPopover.style.top = `${btnRect.bottom + 4}px`;
+
+      if (valInput.style.display !== 'none') {
+        valInput.focus();
+        valInput.select();
+      }
+    }
+
+    function toggleFilterInputVisibility() {
+      const op = document.getElementById('filterOperator').value;
+      const valInput = document.getElementById('filterValueInput');
+      if (op === 'empty' || op === 'notempty') {
+        valInput.style.display = 'none';
+      } else {
+        valInput.style.display = 'block';
+      }
+    }
+
+    function closeFilterPopover() {
+      filterPopover.style.display = 'none';
+      activeFilterColKey = null;
+    }
+
+    function applyCurrentFilter() {
+      if (!activeFilterColKey) return;
+      const op = document.getElementById('filterOperator').value;
+      const val = document.getElementById('filterValueInput').value.trim();
+
+      if (op !== 'empty' && op !== 'notempty' && val === '') {
+        delete columnFilters[activeFilterColKey];
+      } else {
+        columnFilters[activeFilterColKey] = { op, val };
+      }
+
+      closeFilterPopover();
+      renderTable();
+    }
+
+    function clearCurrentFilter() {
+      if (!activeFilterColKey) return;
+      delete columnFilters[activeFilterColKey];
+      closeFilterPopover();
+      renderTable();
+    }
+
+    function resetSortAndFilters() {
+      sortState = { key: null, dir: null };
+      columnFilters = {};
+      closeFilterPopover();
+      renderTable();
+    }
+
+    document.addEventListener('click', function (e) {
+      if (filterPopover.style.display === 'block' && !filterPopover.contains(e.target)) {
+        closeFilterPopover();
+      }
+    });
+
+    function getSortAndFilterValue(rowObj, key) {
+      switch (key) {
+        case 'rowNum': return rowObj.origIdx + 1;
+        case 'duplo': return rowObj.duplo || '';
+        case 'naziv': return rowObj.naziv || '';
+        case 'sifra': return String(rowObj.sifra || '');
+        case 'oficina': return parseNum(rowObj.oficina);
+        case 'lek': return parseNum(rowObj.lek);
+        case 'magacin': return parseNum(rowObj.magacin);
+        case 'podrum': return parseNum(rowObj.podrum);
+        case 'ukupno': return rowObj.ukupno;
+        case 'stanje': return rowObj.stanje;
+        case 'razlika': return rowObj.razlika;
+        case 'cena': return rowObj.cena;
+        case 'vrednost': return rowObj.vrednost;
+        default: return '';
+      }
+    }
+
+    function matchesColumnFilter(rowObj, colKey, filterObj) {
+      const col = COLUMNS.find(c => c.key === colKey);
+      if (!col) return true;
+      const op = filterObj.op;
+
+      if (col.type === 'number') {
+        const rawField = (colKey === 'oficina' || colKey === 'lek' || colKey === 'magacin' || colKey === 'podrum')
+          ? rowObj[colKey]
+          : getSortAndFilterValue(rowObj, colKey);
+        const numVal = getSortAndFilterValue(rowObj, colKey);
+
+        if (op === 'empty') {
+          return rawField === '' || numVal === 0;
+        }
+        if (op === 'notempty') {
+          return rawField !== '' && numVal !== 0;
+        }
+
+        const target = parseNum(filterObj.val);
+        if (op === 'eq') return Math.abs(numVal - target) < 0.0001;
+        if (op === 'neq') return Math.abs(numVal - target) >= 0.0001;
+        if (op === 'gt') return numVal > target;
+        if (op === 'gte') return numVal >= target;
+        if (op === 'lt') return numVal < target;
+        if (op === 'lte') return numVal <= target;
+        return true;
+      } else {
+        const strVal = normalizeText(String(getSortAndFilterValue(rowObj, colKey)));
+        const target = normalizeText(filterObj.val);
+
+        if (op === 'empty') return strVal.trim() === '';
+        if (op === 'notempty') return strVal.trim() !== '';
+        if (op === 'equals') return strVal === target;
+        if (op === 'notcontains') return !strVal.includes(target);
+        return strVal.includes(target);
+      }
+    }
+
+    function applyFilterAndSort(computedRows) {
+      let result = computedRows;
+
+      const filterKeys = Object.keys(columnFilters);
+      if (filterKeys.length > 0) {
+        result = result.filter(r => {
+          for (const k of filterKeys) {
+            if (!matchesColumnFilter(r, k, columnFilters[k])) {
+              return false;
+            }
+          }
+          return true;
+        });
+      }
+
+      if (sortState.key && sortState.dir) {
+        const col = COLUMNS.find(c => c.key === sortState.key);
+        const dirMult = sortState.dir === 'asc' ? 1 : -1;
+
+        result = [...result].sort((a, b) => {
+          const valA = getSortAndFilterValue(a, sortState.key);
+          const valB = getSortAndFilterValue(b, sortState.key);
+
+          if (col && col.type === 'number') {
+            return (valA - valB) * dirMult;
+          }
+          if (col && col.type === 'code') {
+            const numA = Number(valA);
+            const numB = Number(valB);
+            if (!isNaN(numA) && !isNaN(numB)) {
+              return (numA - numB) * dirMult;
+            }
+          }
+          return String(valA).localeCompare(String(valB), 'sr', { numeric: true }) * dirMult;
+        });
+      }
+
+      return result;
+    }
+
     function calculateRowMetrics() {
       const codeCounts = new Map();
       const codeTotalQty = new Map();
@@ -1429,7 +1877,7 @@
         codeTotalQty.set(s, (codeTotalQty.get(s) || 0) + rowSum);
       });
 
-      return rows.map(r => {
+      return rows.map((r, origIdx) => {
         const s = String(r.sifra);
         const seen = (codeCounts.get(s) || 0) + 1;
         codeCounts.set(s, seen);
@@ -1443,6 +1891,7 @@
 
         return {
           ...r,
+          origIdx,
           duplo,
           ukupno,
           stanje,
@@ -1453,14 +1902,13 @@
       });
     }
 
-    function renderTable() {
-      const computed = calculateRowMetrics();
+    function updateSummaryUI(allComputed, visibleComputed) {
       let totalDiffVal = 0;
       let totalMinusVal = 0;
       let totalPlusVal = 0;
 
       const countedCodesForSummary = new Set();
-      computed.forEach(r => {
+      allComputed.forEach(r => {
         if (!countedCodesForSummary.has(r.sifra)) {
           countedCodesForSummary.add(r.sifra);
           totalDiffVal += r.vrednost;
@@ -1469,12 +1917,33 @@
         }
       });
 
-      document.getElementById('sumRows').textContent = computed.length;
+      document.getElementById('sumRows').textContent = allComputed.length;
       document.getElementById('sumDiffVal').textContent = totalDiffVal.toFixed(2);
       document.getElementById('sumMinusVal').textContent = totalMinusVal.toFixed(2);
       document.getElementById('sumPlusVal').textContent = totalPlusVal.toFixed(2);
 
-      tableBody.innerHTML = computed.map((r, idx) => {
+      const hasActiveFilters = Object.keys(columnFilters).length > 0;
+      const hasActiveSort = Boolean(sortState.key && sortState.dir);
+
+      const filteredWrap = document.getElementById('filteredCountWrap');
+      if (hasActiveFilters) {
+        filteredWrap.style.display = 'inline-block';
+        document.getElementById('sumFilteredRows').textContent = visibleComputed.length;
+      } else {
+        filteredWrap.style.display = 'none';
+      }
+
+      document.getElementById('resetViewBtn').style.display = (hasActiveFilters || hasActiveSort) ? 'inline-flex' : 'none';
+    }
+
+    function renderTable() {
+      renderTableHeader();
+      const computed = calculateRowMetrics();
+      const visibleRows = applyFilterAndSort(computed);
+      updateSummaryUI(computed, visibleRows);
+
+      tableBody.innerHTML = visibleRows.map(r => {
+        const idx = r.origIdx;
         const diffRounded = formatNum(r.razlika, 3);
         const valRounded = formatNum(r.vrednost, 2);
         const diffClass = diffRounded < 0 ? 'diff-neg' : (diffRounded > 0 ? 'diff-pos' : '');
@@ -1523,25 +1992,11 @@
       saveState();
 
       const computed = calculateRowMetrics();
-      let totalDiffVal = 0;
-      let totalMinusVal = 0;
-      let totalPlusVal = 0;
+      const visibleRows = applyFilterAndSort(computed);
+      updateSummaryUI(computed, visibleRows);
 
-      const countedCodesForSummary = new Set();
       computed.forEach(r => {
-        if (!countedCodesForSummary.has(r.sifra)) {
-          countedCodesForSummary.add(r.sifra);
-          totalDiffVal += r.vrednost;
-          if (r.vrednost < 0) totalMinusVal += r.vrednost;
-          if (r.vrednost > 0) totalPlusVal += r.vrednost;
-        }
-      });
-
-      document.getElementById('sumDiffVal').textContent = totalDiffVal.toFixed(2);
-      document.getElementById('sumMinusVal').textContent = totalMinusVal.toFixed(2);
-      document.getElementById('sumPlusVal').textContent = totalPlusVal.toFixed(2);
-
-      computed.forEach((r, i) => {
+        const i = r.origIdx;
         const diffRounded = formatNum(r.razlika, 3);
         const valRounded = formatNum(r.vrednost, 2);
         const diffClass = diffRounded < 0 ? 'diff-neg' : (diffRounded > 0 ? 'diff-pos' : '');
@@ -1631,7 +2086,7 @@
       XLSX.utils.book_append_sheet(wb, ws, 'Popis');
 
       const today = new Date().toISOString().slice(0, 10);
-      const whTag = selectedWarehouseId ? `_Lager${selectedWarehouseId}` : '';
+      const whTag = selectedWarehouseId ? `_Apoteka${selectedWarehouseId}` : '';
       XLSX.writeFile(wb, `Provera_stanja${whTag}_${today}.xlsx`);
     }
 
