@@ -2,7 +2,7 @@
 <html lang="sr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Provera stanja i popis</title>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <!-- Firebase SDK (Compat) -->
@@ -74,8 +74,8 @@
 
     .login-card input[type="password"] {
       width: 100%;
-      padding: 10px 12px;
-      font-size: 15px;
+      padding: 12px;
+      font-size: 16px;
       border: 2px solid var(--border);
       border-radius: 6px;
       margin-bottom: 12px;
@@ -89,7 +89,7 @@
     .login-card button {
       width: 100%;
       justify-content: center;
-      padding: 10px;
+      padding: 12px;
       font-size: 15px;
     }
 
@@ -565,6 +565,202 @@
       display: none;
     }
 
+    /* =========================================================================
+       MOBILNI PRIKAZ (LAKŠI UI - FOKUS NA UNOS I ZADNJU STAVKU)
+       ========================================================================= */
+    .mobile-last-card {
+      display: none;
+      background: var(--card);
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 4px 14px rgba(30, 96, 145, 0.12);
+    }
+
+    .mobile-last-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mobile-last-num {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mobile-last-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+
+    .mobile-last-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      background: #f4f7fa;
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+
+    .mobile-qty-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .mobile-qty-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mobile-qty-field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .mobile-qty-field input {
+      width: 100%;
+      padding: 12px 10px;
+      font-size: 18px;
+      font-weight: 700;
+      text-align: right;
+      border: 2px solid #c5ced8;
+      border-radius: 8px;
+      background: #fff;
+      outline: none;
+    }
+
+    .mobile-qty-field input:focus {
+      border-color: var(--primary);
+      background: #f0f8ff;
+    }
+
+    .mobile-last-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: #eef4fa;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .mobile-next-btn {
+      width: 100%;
+      justify-content: center;
+      padding: 13px;
+      font-size: 16px;
+      border-radius: 8px;
+    }
+
+    body.mobile-mode {
+      padding: 10px;
+    }
+
+    body.mobile-mode .desktop-only {
+      display: none !important;
+    }
+
+    body.mobile-mode .top-bar {
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    body.mobile-mode h1 {
+      font-size: 16px;
+    }
+
+    body.mobile-mode .warehouses-bar {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    body.mobile-mode .wh-card {
+      padding: 7px 10px;
+    }
+
+    body.mobile-mode .wh-title {
+      font-size: 13px;
+    }
+
+    body.mobile-mode .wh-meta {
+      font-size: 10.5px;
+    }
+
+    body.mobile-mode .session-bar {
+      padding: 10px 12px;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    body.mobile-mode .session-group {
+      width: 100%;
+    }
+
+    body.mobile-mode .session-group select {
+      flex: 1;
+      font-size: 15px;
+      padding: 9px;
+    }
+
+    body.mobile-mode .session-group input[type="text"] {
+      flex: 1;
+      width: auto !important;
+      font-size: 15px;
+      padding: 9px;
+    }
+
+    body.mobile-mode .search-section {
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    body.mobile-mode .search-input-wrap {
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    body.mobile-mode #codeInput {
+      font-size: 18px;
+      padding: 12px;
+      font-weight: 700;
+    }
+
+    body.mobile-mode .search-input-wrap button {
+      width: 100%;
+      justify-content: center;
+      padding: 11px;
+      font-size: 15px;
+    }
+
+    body.mobile-mode .summary-bar,
+    body.mobile-mode .table-container {
+      display: none !important;
+    }
+
+    body.mobile-mode .mobile-last-card {
+      display: block;
+    }
+
     /* Modali */
     .modal-overlay {
       position: fixed;
@@ -573,14 +769,14 @@
       display: none;
       align-items: flex-start;
       justify-content: center;
-      padding-top: 50px;
+      padding-top: 30px;
       z-index: 2000;
       overflow-y: auto;
     }
 
     .modal-box {
       background: #fff;
-      width: 94%;
+      width: 95%;
       max-width: 850px;
       border-radius: 10px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
@@ -619,13 +815,13 @@
     }
 
     .modal-body {
-      padding: 16px;
+      padding: 14px;
     }
 
     #nameSearchInput {
       width: 100%;
-      padding: 10px 14px;
-      font-size: 15px;
+      padding: 11px 14px;
+      font-size: 16px;
       border: 2px solid var(--primary);
       border-radius: 6px;
       outline: none;
@@ -659,14 +855,25 @@
     }
 
     .dropdown-item {
-      padding: 8px 12px;
+      padding: 9px 12px;
       border-bottom: 1px solid #f0f2f5;
       cursor: pointer;
       display: grid;
-      grid-template-columns: 80px 1fr 95px 95px;
-      gap: 10px;
+      grid-template-columns: 75px 1fr 85px 85px;
+      gap: 8px;
       align-items: center;
       transition: background 0.1s;
+    }
+
+    @media (max-width: 600px) {
+      .dropdown-item {
+        grid-template-columns: 65px 1fr;
+        gap: 4px 8px;
+      }
+      .dropdown-item .meta {
+        text-align: left !important;
+        font-size: 11.5px;
+      }
     }
 
     .dropdown-item.item-zero-stock {
@@ -791,24 +998,28 @@
     <div class="top-bar">
       <div class="top-bar-left">
         <h1>Provera stanja i popis</h1>
-        <span id="catalogStatus" class="badge">Izaberi apoteku (1–4)</span>
-        <span id="syncStatus" class="badge badge-live">● Povezano uživo</span>
+        <span id="catalogStatus" class="badge desktop-only">Izaberi apoteku (1–4)</span>
+        <span id="syncStatus" class="badge badge-live">● Uživo</span>
       </div>
       <div class="top-bar-right">
-        <label class="file-label" for="importFile" title="Ručno učitavanje tabele samo za tvoj računar">
+        <button type="button" class="btn-secondary" id="viewModeToggleBtn" onclick="toggleViewMode()" title="Promeni prikaz (Mobilni / Desktop)">
+          🖥️ Desktop
+        </button>
+
+        <label class="file-label desktop-only" for="importFile" title="Ručno učitavanje tabele samo za tvoj računar">
           📂 Lokalni Excel
         </label>
         <input type="file" id="importFile" accept=".xlsx,.xls,.csv" />
 
-        <button class="btn-success" onclick="exportToExcel()">
+        <button class="btn-success desktop-only" onclick="exportToExcel()">
           📥 Export (.xlsx)
         </button>
 
-        <button class="btn-secondary" onclick="openAdminModal()">
+        <button class="btn-secondary desktop-only" onclick="openAdminModal()">
           ⚙️ Admin (Lageri)
         </button>
 
-        <button class="btn-danger" onclick="clearInventory()">
+        <button class="btn-danger desktop-only" onclick="clearInventory()">
           🗑️ Obriši ovaj popis
         </button>
 
@@ -841,16 +1052,16 @@
     <!-- Izbor broja popisa i unos imena korisnika / kase -->
     <div class="session-bar">
       <div class="session-group">
-        <label for="popisSelect">📋 Broj popisa:</label>
+        <label for="popisSelect">📋 Popis:</label>
         <select id="popisSelect" onchange="handlePopisSelectChange(this.value)">
           <option value="">-- Izaberi apoteku gore --</option>
         </select>
-        <button type="button" class="btn-success" onclick="createNewPopis()">+ Novi popis</button>
+        <button type="button" class="btn-success" onclick="createNewPopis()">+ Novi</button>
         <span id="activePopisPill" class="active-popis-pill" style="display:none;"></span>
       </div>
 
       <div class="session-group">
-        <label for="operatorNameInput">👤 Uneo (Ime / Kasa):</label>
+        <label for="operatorNameInput">👤 Uneo:</label>
         <input
           type="text"
           id="operatorNameInput"
@@ -867,7 +1078,9 @@
           <input
             type="text"
             id="codeInput"
-            placeholder="Ukucaj ŠIFRU i pritisni Enter (prazno + Enter za naziv, '/' + Enter briše zadnji red)..."
+            inputmode="numeric"
+            enterkeyhint="go"
+            placeholder="Ukucaj ŠIFRU + Enter (prazno = naziv, '/' = zadnja, '/257' = red 257)..."
             autocomplete="off"
           />
           <button type="button" onclick="openNameModal()">🔍 Šifarnik (Naziv)</button>
@@ -875,10 +1088,14 @@
       </div>
       <div id="codeError" class="error-msg"></div>
       <div class="hint">
-        Ukucaj šifru + <b>Enter</b> • <b>Enter</b> na prazno polje otvara pretragu po nazivu • <b>/</b> + <b>Enter</b> briše poslednji uneti red • <b>Tab</b> u količini prebacuje na sledeću kolonu (Oficina 1 → Oficina 2 → Magacin → Podrum/Hladnjaca), a <b>Enter</b> vraća na šifru.
+        Šifra + <b>Enter</b> • Prazno + <b>Enter</b> = pretraga po nazivu • <b>/</b> + <b>Enter</b> briše zadnju stavku • <b>/257</b> + <b>Enter</b> briše stavku <b>#257</b>.
       </div>
     </div>
 
+    <!-- Mobilni prikaz: samo zadnja uneta stavka -->
+    <div id="mobileLastCard" class="mobile-last-card"></div>
+
+    <!-- Desktop prikaz: sumarni bar i cela tabela -->
     <div class="summary-bar">
       <div class="summary-item">Ukupno stavki: <span id="sumRows">0</span></div>
       <div class="summary-item" id="filteredCountWrap" style="display:none;">Prikazano: <span id="sumFilteredRows">0</span></div>
@@ -923,7 +1140,7 @@
         <input
           type="text"
           id="nameSearchInput"
-          placeholder="Unesi delove naziva odvojene razmakom... (↑ ↓ za izbor, Enter za unos, Esc za izlaz)"
+          placeholder="Unesi delove naziva odvojene razmakom..."
           autocomplete="off"
         />
         <div class="modal-legend">
@@ -1021,6 +1238,8 @@
       { key: 'uneo', label: 'uneo', type: 'text', width: '105px' }
     ];
 
+    let isMobileMode = false;
+
     let db = null;
     let vaultRootRef = null;
     let currentPassword = '';
@@ -1050,8 +1269,31 @@
     const modalResults = document.getElementById('modalResults');
     const tableHead = document.getElementById('tableHead');
     const tableBody = document.getElementById('tableBody');
+    const mobileLastCard = document.getElementById('mobileLastCard');
     const catalogStatus = document.getElementById('catalogStatus');
     const filterPopover = document.getElementById('filterPopover');
+
+    // --- Detekcija i prebacivanje Mobilni / Desktop prikaza ---
+    function detectInitialMobileMode() {
+      const isTouchPhone = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+      const isNarrow = window.innerWidth <= 768;
+      setMobileMode(isTouchPhone || isNarrow);
+    }
+
+    function setMobileMode(enable) {
+      isMobileMode = Boolean(enable);
+      document.body.classList.toggle('mobile-mode', isMobileMode);
+      const btn = document.getElementById('viewModeToggleBtn');
+      if (btn) {
+        btn.textContent = isMobileMode ? '🖥️ Desktop' : '📱 Mobilni';
+      }
+      renderTable();
+    }
+
+    function toggleViewMode() {
+      setMobileMode(!isMobileMode);
+      codeInput.focus();
+    }
 
     function initFirebase() {
       if (!FIREBASE_CONFIG.databaseURL || FIREBASE_CONFIG.databaseURL.includes('OVDE_PROJECT_ID')) {
@@ -1065,7 +1307,7 @@
       db.ref('.info/connected').on('value', snap => {
         const statusEl = document.getElementById('syncStatus');
         if (snap.val() === true) {
-          statusEl.textContent = '● Povezano uživo';
+          statusEl.textContent = '● Uživo';
           statusEl.style.background = 'var(--success-bg)';
           statusEl.style.color = 'var(--success)';
         } else {
@@ -1259,9 +1501,9 @@
         });
 
         if (ids.length === 0) {
-          selectEl.innerHTML = `<option value="">-- Nema popisa (klikni + Novi popis) --</option>`;
+          selectEl.innerHTML = `<option value="">-- Nema popisa (klikni + Novi) --</option>`;
         } else {
-          selectEl.innerHTML = `<option value="">-- Izaberi broj popisa (${ids.length}) --</option>` +
+          selectEl.innerHTML = `<option value="">-- Izaberi popis (${ids.length}) --</option>` +
             ids.map(pid => {
               const info = allMeta[pid];
               return `<option value="${escapeHtml(pid)}">${escapeHtml(pid)} (${escapeHtml(info.createdAt || '')})</option>`;
@@ -1372,7 +1614,8 @@
         loadedRows.sort((a, b) => a.createdAt - b.createdAt);
 
         const activeEl = document.activeElement;
-        const activeId = activeEl && activeEl.classList.contains('qty-input') ? activeEl.id : null;
+        const isQtyInput = activeEl && (activeEl.classList.contains('qty-input') || activeEl.classList.contains('mob-qty-input'));
+        const activeId = isQtyInput ? activeEl.id : null;
         const selStart = activeId ? activeEl.selectionStart : null;
 
         rows = loadedRows;
@@ -1610,7 +1853,7 @@
       e.target.value = '';
     });
 
-    // --- Unos šifre i pretraga po nazivu ---
+    // --- Unos šifre, brisanje ("/" i "/257") i pretraga po nazivu ---
     codeInput.addEventListener('input', function () {
       codeError.style.display = 'none';
     });
@@ -1625,12 +1868,30 @@
           return;
         }
 
+        // "/" briše poslednju unetu stavku
         if (rawCode === '/') {
           this.value = '';
           codeError.style.display = 'none';
           if (rows.length > 0 && currentRowsRef) {
             const lastRow = rows[rows.length - 1];
             deleteRow(lastRow.firebaseKey);
+          }
+          return;
+        }
+
+        // "/257" briše stavku sa rednim brojem 257
+        const deleteByNumMatch = rawCode.match(/^\/(\d+)$/);
+        if (deleteByNumMatch) {
+          const targetRowNum = parseInt(deleteByNumMatch[1], 10);
+          if (targetRowNum >= 1 && targetRowNum <= rows.length && currentRowsRef) {
+            this.value = '';
+            codeError.style.display = 'none';
+            const targetRow = rows[targetRowNum - 1];
+            deleteRow(targetRow.firebaseKey);
+          } else {
+            codeError.textContent = `Stavka sa rednim brojem #${targetRowNum} ne postoji (ukupno stavki: ${rows.length}).`;
+            codeError.style.display = 'block';
+            this.select();
           }
           return;
         }
@@ -1642,7 +1903,7 @@
         }
 
         if (!selectedPopisId) {
-          codeError.textContent = 'Prvo izaberi postojeći ili kreiraj "+ Novi popis" gore.';
+          codeError.textContent = 'Prvo izaberi postojeći ili kreiraj "+ Novi" popis gore.';
           codeError.style.display = 'block';
           return;
         }
@@ -1665,7 +1926,7 @@
         return;
       }
       if (!selectedPopisId) {
-        alert('Prvo izaberi broj popisa ili klikni "+ Novi popis" gore.');
+        alert('Prvo izaberi broj popisa ili klikni "+ Novi" gore.');
         return;
       }
       codeError.style.display = 'none';
@@ -1813,12 +2074,13 @@
       await newRef.set(payload);
 
       setTimeout(() => {
-        const oficinaInput = document.getElementById(`oficina_${newKey}`);
+        const targetId = isMobileMode ? `mob_oficina_${newKey}` : `oficina_${newKey}`;
+        const oficinaInput = document.getElementById(targetId);
         if (oficinaInput) {
           oficinaInput.focus();
           oficinaInput.select();
         }
-      }, 40);
+      }, 50);
     }
 
     // --- Zaglavlja, Sort i Filter ---
@@ -2132,14 +2394,97 @@
       document.getElementById('resetViewBtn').style.display = (hasActiveFilters || hasActiveSort) ? 'inline-flex' : 'none';
     }
 
+    // --- Renderovanje mobilne kartice za zadnju unetu stavku ---
+    function renderMobileLastCard(computed) {
+      if (!selectedPopisId) {
+        mobileLastCard.innerHTML = `<div style="text-align:center; padding:18px; color:var(--muted);">Izaberi apoteku gore, pa broj popisa ili <b>+ Novi</b>.</div>`;
+        return;
+      }
+
+      if (computed.length === 0) {
+        mobileLastCard.innerHTML = `<div style="text-align:center; padding:18px; color:var(--muted);">Popis <b>${escapeHtml(selectedPopisId)}</b> je prazan.<br>Ukucaj šifru iznad za početak.</div>`;
+        return;
+      }
+
+      const last = computed[computed.length - 1];
+      const fKey = last.firebaseKey;
+      const diffRounded = formatNum(last.razlika, 3);
+      const diffClass = diffRounded < 0 ? 'diff-neg' : (diffRounded > 0 ? 'diff-pos' : '');
+
+      mobileLastCard.innerHTML = `
+        <div class="mobile-last-header">
+          <div class="mobile-last-num">
+            <span>Zadnja stavka: <b>#${last.origIdx + 1}</b> od ${computed.length}</span>
+            ${last.duplo ? '<span class="dup-badge">duplikat</span>' : ''}
+          </div>
+          <button type="button" class="btn-danger btn-xs" onclick="deleteRow('${fKey}')">🗑️ Obriši</button>
+        </div>
+
+        <div class="mobile-last-title">${escapeHtml(last.naziv)}</div>
+
+        <div class="mobile-last-meta">
+          <span>Šifra: <b>${escapeHtml(last.sifra)}</b></span>
+          <span>Stanje: <b>${formatNum(last.stanje, 3)}</b></span>
+          <span>Cena: <b>${formatNum(last.cena, 2)}</b></span>
+          ${last.uneo ? `<span>Uneo: <b>${escapeHtml(last.uneo)}</b></span>` : ''}
+        </div>
+
+        <div class="mobile-qty-grid">
+          <div class="mobile-qty-field">
+            <label for="mob_oficina_${fKey}">Oficina 1</label>
+            <input id="mob_oficina_${fKey}" class="mob-qty-input" type="text" inputmode="decimal" enterkeyhint="done"
+              value="${escapeHtml(last.oficina)}"
+              oninput="updateQtyLive('${fKey}', 'oficina', this.value)"
+              onkeydown="handleQtyKey(event, '${fKey}', 'oficina')" />
+          </div>
+          <div class="mobile-qty-field">
+            <label for="mob_lek_${fKey}">Oficina 2</label>
+            <input id="mob_lek_${fKey}" class="mob-qty-input" type="text" inputmode="decimal" enterkeyhint="done"
+              value="${escapeHtml(last.lek)}"
+              oninput="updateQtyLive('${fKey}', 'lek', this.value)"
+              onkeydown="handleQtyKey(event, '${fKey}', 'lek')" />
+          </div>
+          <div class="mobile-qty-field">
+            <label for="mob_magacin_${fKey}">Magacin</label>
+            <input id="mob_magacin_${fKey}" class="mob-qty-input" type="text" inputmode="decimal" enterkeyhint="done"
+              value="${escapeHtml(last.magacin)}"
+              oninput="updateQtyLive('${fKey}', 'magacin', this.value)"
+              onkeydown="handleQtyKey(event, '${fKey}', 'magacin')" />
+          </div>
+          <div class="mobile-qty-field">
+            <label for="mob_podrum_${fKey}">Podrum / Hladnjača</label>
+            <input id="mob_podrum_${fKey}" class="mob-qty-input" type="text" inputmode="decimal" enterkeyhint="done"
+              value="${escapeHtml(last.podrum)}"
+              oninput="updateQtyLive('${fKey}', 'podrum', this.value)"
+              onkeydown="handleQtyKey(event, '${fKey}', 'podrum')" />
+          </div>
+        </div>
+
+        <div class="mobile-last-footer">
+          <span>Ukupno uneto: <b id="mob_ukupno_${fKey}" style="color:var(--primary);">${formatNum(last.ukupno, 3)}</b></span>
+          <span>Razlika: <b id="mob_razlika_${fKey}" class="${diffClass}">${diffRounded}</b></span>
+        </div>
+
+        <button type="button" class="mobile-next-btn" onclick="focusCodeInputMobile()">
+          ✔ Sledeća šifra
+        </button>
+      `;
+    }
+
+    function focusCodeInputMobile() {
+      codeInput.focus();
+      codeInput.select();
+    }
+
     function renderTable() {
       renderTableHeader();
       const computed = calculateRowMetrics();
       const visibleRows = applyFilterAndSort(computed);
       updateSummaryUI(computed, visibleRows);
+      renderMobileLastCard(computed);
 
       if (!selectedPopisId) {
-        tableBody.innerHTML = `<tr><td colspan="15" style="text-align:center; padding:24px; color:var(--muted);">Izaberi apoteku gore, a zatim broj popisa ili klikni <b>+ Novi popis</b>.</td></tr>`;
+        tableBody.innerHTML = `<tr><td colspan="15" style="text-align:center; padding:24px; color:var(--muted);">Izaberi apoteku gore, a zatim broj popisa ili klikni <b>+ Novi</b>.</td></tr>`;
         return;
       }
 
@@ -2162,22 +2507,22 @@
             <td>${escapeHtml(r.naziv)}</td>
             <td><b>${escapeHtml(r.sifra)}</b></td>
             <td class="num">
-              <input id="oficina_${fKey}" class="qty-input" type="text" value="${escapeHtml(r.oficina)}"
+              <input id="oficina_${fKey}" class="qty-input" type="text" inputmode="decimal" value="${escapeHtml(r.oficina)}"
                 oninput="updateQtyLive('${fKey}', 'oficina', this.value)"
                 onkeydown="handleQtyKey(event, '${fKey}', 'oficina')" />
             </td>
             <td class="num">
-              <input id="lek_${fKey}" class="qty-input" type="text" value="${escapeHtml(r.lek)}"
+              <input id="lek_${fKey}" class="qty-input" type="text" inputmode="decimal" value="${escapeHtml(r.lek)}"
                 oninput="updateQtyLive('${fKey}', 'lek', this.value)"
                 onkeydown="handleQtyKey(event, '${fKey}', 'lek')" />
             </td>
             <td class="num">
-              <input id="magacin_${fKey}" class="qty-input" type="text" value="${escapeHtml(r.magacin)}"
+              <input id="magacin_${fKey}" class="qty-input" type="text" inputmode="decimal" value="${escapeHtml(r.magacin)}"
                 oninput="updateQtyLive('${fKey}', 'magacin', this.value)"
                 onkeydown="handleQtyKey(event, '${fKey}', 'magacin')" />
             </td>
             <td class="num">
-              <input id="podrum_${fKey}" class="qty-input" type="text" value="${escapeHtml(r.podrum)}"
+              <input id="podrum_${fKey}" class="qty-input" type="text" inputmode="decimal" value="${escapeHtml(r.podrum)}"
                 oninput="updateQtyLive('${fKey}', 'podrum', this.value)"
                 onkeydown="handleQtyKey(event, '${fKey}', 'podrum')" />
             </td>
@@ -2224,6 +2569,14 @@
         if (vrednostCell) {
           vrednostCell.className = `num ${diffClass}`;
           vrednostCell.textContent = valRounded;
+        }
+
+        const mobUkupno = document.getElementById(`mob_ukupno_${k}`);
+        const mobRazlika = document.getElementById(`mob_razlika_${k}`);
+        if (mobUkupno) mobUkupno.textContent = formatNum(r.ukupno, 3);
+        if (mobRazlika) {
+          mobRazlika.className = diffClass;
+          mobRazlika.textContent = diffRounded;
         }
       });
 
@@ -2322,6 +2675,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      detectInitialMobileMode();
       const savedPass = localStorage.getItem(STORAGE_PASS_KEY);
       if (savedPass) {
         handleLogin(savedPass);
