@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Provera stanja i popis</title>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <!-- Firebase SDK (Compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -53,7 +56,7 @@
       border-radius: 10px;
       padding: 28px;
       width: 100%;
-      max-width: 400px;
+      max-width: 410px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
     }
 
@@ -125,6 +128,12 @@
       font-weight: 600;
       font-size: 12px;
       border: 1px solid #c8ddf0;
+    }
+
+    .badge-live {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: #a7e3b7;
     }
 
     button, .file-label {
@@ -212,8 +221,7 @@
     }
 
     .wh-card.empty {
-      opacity: 0.6;
-      cursor: not-allowed;
+      opacity: 0.65;
     }
 
     .wh-title {
@@ -228,6 +236,58 @@
     .wh-meta {
       font-size: 11.5px;
       color: var(--muted);
+    }
+
+    /* Traka za sesiju (Broj popisa + Ime korisnika/kase) */
+    .session-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .session-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .session-group label {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .session-group select,
+    .session-group input[type="text"] {
+      padding: 7px 10px;
+      font-size: 13.5px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      outline: none;
+      background: #fff;
+    }
+
+    .session-group select:focus,
+    .session-group input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    .active-popis-pill {
+      background: #fff8c5;
+      color: #7a5200;
+      border: 1px solid #e6cf7e;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13px;
     }
 
     .search-section {
@@ -289,7 +349,8 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       overflow: auto;
-      max-height: calc(100vh - 310px);
+      max-height: calc(100vh - 365px);
+      min-height: 260px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
 
@@ -441,6 +502,15 @@
       border-radius: 4px;
       font-weight: 700;
       font-size: 11px;
+    }
+
+    .user-tag {
+      background: #eef2f6;
+      color: #3b434b;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
     }
 
     .qty-input {
@@ -599,7 +669,6 @@
       transition: background 0.1s;
     }
 
-    /* Nijansa crvene za stanje izmedju -0.09 i 0.09 */
     .dropdown-item.item-zero-stock {
       background: #fff0ef;
     }
@@ -612,7 +681,6 @@
       outline-offset: -2px;
     }
 
-    /* Nijansa zelene ako je artikal vec ukucan u tabelu */
     .dropdown-item.item-entered {
       background: #e6f7ec;
     }
@@ -625,7 +693,6 @@
       outline-offset: -2px;
     }
 
-    /* Ako je i vec ukucan i stanje oko 0 */
     .dropdown-item.item-entered.item-zero-stock {
       border-left: 4px solid #e05252;
     }
@@ -709,12 +776,12 @@
   <div id="loginScreen" class="login-screen">
     <div class="login-card">
       <h2>🔒 Pristup popisu</h2>
-      <p>Unesi lozinku za otključavanje apoteka ili uđi u Admin režim za prvo postavljanje.</p>
+      <p>Unesi lozinku za povezivanje sa online bazom apoteka ili uđi u Admin režim za prvo postavljanje.</p>
       <input type="password" id="loginPasswordInput" placeholder="Unesi lozinku..." onkeydown="if(event.key==='Enter') handleLogin()" />
       <button type="button" onclick="handleLogin()">Otključaj apoteke</button>
       <div id="loginError" class="error-msg" style="margin-top:10px;"></div>
       <div style="margin-top:14px; text-align:center;">
-        <a href="#" onclick="enterAdminSetupMode(event)" style="color:var(--muted); font-size:12px;">Prvo postavljanje / Admin kreiranje lageri.dat fajla</a>
+        <a href="#" onclick="enterAdminSetupMode(event)" style="color:var(--muted); font-size:12px;">Prvo postavljanje lozinke i lagera (Admin)</a>
       </div>
     </div>
   </div>
@@ -725,13 +792,10 @@
       <div class="top-bar-left">
         <h1>Provera stanja i popis</h1>
         <span id="catalogStatus" class="badge">Izaberi apoteku (1–4)</span>
+        <span id="syncStatus" class="badge badge-live">● Povezano uživo</span>
       </div>
       <div class="top-bar-right">
-        <button class="btn-secondary" onclick="refreshOnlineData()" title="Ponovo preuzmi najnovije podatke sa servera">
-          🔄 Osveži apoteke
-        </button>
-
-        <label class="file-label" for="importFile" title="Ručno učitavanje tabele sa tvog računara">
+        <label class="file-label" for="importFile" title="Ručno učitavanje tabele samo za tvoj računar">
           📂 Lokalni Excel
         </label>
         <input type="file" id="importFile" accept=".xlsx,.xls,.csv" />
@@ -741,11 +805,11 @@
         </button>
 
         <button class="btn-secondary" onclick="openAdminModal()">
-          ⚙️ Admin
+          ⚙️ Admin (Lageri)
         </button>
 
         <button class="btn-danger" onclick="clearInventory()">
-          🗑️ Obriši popis
+          🗑️ Obriši ovaj popis
         </button>
 
         <button class="btn-danger" onclick="logout()" title="Zaključaj aplikaciju">
@@ -758,19 +822,42 @@
     <div class="warehouses-bar" id="warehousesBar">
       <div class="wh-card empty" id="whCard_1" onclick="selectWarehouse('1')">
         <div class="wh-title"><span>Apoteka 1</span><span id="whCount_1"></span></div>
-        <div class="wh-meta" id="whDate_1">Nije učitano na server</div>
+        <div class="wh-meta" id="whDate_1">Nema podataka u bazi</div>
       </div>
       <div class="wh-card empty" id="whCard_2" onclick="selectWarehouse('2')">
         <div class="wh-title"><span>Apoteka 2</span><span id="whCount_2"></span></div>
-        <div class="wh-meta" id="whDate_2">Nije učitano na server</div>
+        <div class="wh-meta" id="whDate_2">Nema podataka u bazi</div>
       </div>
       <div class="wh-card empty" id="whCard_3" onclick="selectWarehouse('3')">
         <div class="wh-title"><span>Apoteka 3</span><span id="whCount_3"></span></div>
-        <div class="wh-meta" id="whDate_3">Nije učitano na server</div>
+        <div class="wh-meta" id="whDate_3">Nema podataka u bazi</div>
       </div>
       <div class="wh-card empty" id="whCard_4" onclick="selectWarehouse('4')">
         <div class="wh-title"><span>Apoteka 4</span><span id="whCount_4"></span></div>
-        <div class="wh-meta" id="whDate_4">Nije učitano na server</div>
+        <div class="wh-meta" id="whDate_4">Nema podataka u bazi</div>
+      </div>
+    </div>
+
+    <!-- Izbor broja popisa i unos imena korisnika / kase -->
+    <div class="session-bar">
+      <div class="session-group">
+        <label for="popisSelect">📋 Broj popisa:</label>
+        <select id="popisSelect" onchange="handlePopisSelectChange(this.value)">
+          <option value="">-- Izaberi apoteku gore --</option>
+        </select>
+        <button type="button" class="btn-success" onclick="createNewPopis()">+ Novi popis</button>
+        <span id="activePopisPill" class="active-popis-pill" style="display:none;"></span>
+      </div>
+
+      <div class="session-group">
+        <label for="operatorNameInput">👤 Uneo (Ime / Kasa):</label>
+        <input
+          type="text"
+          id="operatorNameInput"
+          placeholder="npr. Kasa 1 ili Marko"
+          style="width: 170px;"
+          oninput="saveOperatorName(this.value)"
+        />
       </div>
     </div>
 
@@ -780,7 +867,7 @@
           <input
             type="text"
             id="codeInput"
-            placeholder="Ukucaj ŠIFRU i pritisni Enter (ili pritisni Enter na prazno za pretragu po nazivu)..."
+            placeholder="Ukucaj ŠIFRU i pritisni Enter (prazno + Enter za naziv, '/' + Enter briše zadnji red)..."
             autocomplete="off"
           />
           <button type="button" onclick="openNameModal()">🔍 Šifarnik (Naziv)</button>
@@ -788,7 +875,7 @@
       </div>
       <div id="codeError" class="error-msg"></div>
       <div class="hint">
-        Ukucaj šifru + <b>Enter</b> • <b>Enter</b> na prazno polje otvara pretragu po nazivu • <b>Tab</b> u količini prebacuje na sledeću kolonu (Oficina 1 → Oficina 2 → Magacin → Podrum/Hladnjaca), a <b>Enter</b> vraća na šifru.
+        Ukucaj šifru + <b>Enter</b> • <b>Enter</b> na prazno polje otvara pretragu po nazivu • <b>/</b> + <b>Enter</b> briše poslednji uneti red • <b>Tab</b> u količini prebacuje na sledeću kolonu (Oficina 1 → Oficina 2 → Magacin → Podrum/Hladnjaca), a <b>Enter</b> vraća na šifru.
       </div>
     </div>
 
@@ -840,7 +927,7 @@
           autocomplete="off"
         />
         <div class="modal-legend">
-          <span><span class="legend-dot" style="background:#e6f7ec;"></span>Već ukucano u tabelu</span>
+          <span><span class="legend-dot" style="background:#e6f7ec;"></span>Već ukucano u ovaj popis</span>
           <span><span class="legend-dot" style="background:#fff0ef;"></span>Stanje između -0.09 i 0.09</span>
         </div>
         <div id="modalResults" class="modal-results"></div>
@@ -848,16 +935,16 @@
     </div>
   </div>
 
-  <!-- Admin Modal za pakovanje i šifrovanje apoteka 1-4 -->
+  <!-- Admin Modal za slanje lagera 1-4 direktno u online bazu -->
   <div id="adminModal" class="modal-overlay" onclick="if(event.target===this) closeAdminModal()">
     <div class="modal-box">
       <div class="modal-header">
-        <h2>⚙️ Admin: Priprema zaštićenog paketa apoteka (lageri.dat)</h2>
+        <h2>⚙️ Admin: Ažuriranje lagera apoteka (1–4) u online bazi</h2>
         <button type="button" class="modal-close" onclick="closeAdminModal()">✕</button>
       </div>
       <div class="modal-body">
         <p style="margin-top:0; color:var(--muted);">
-          Učitaj nove Excel tabele za one apoteke koje želiš da ažuriraš. Za ostale će ostati sačuvani postojeći podataci i stari datum ažuriranja. Zatim preuzmi fajl <b>lageri.dat</b> i ubaci ga na GitHub pored <b>index.html</b>.
+          Učitaj nove Excel tabele za apoteke koje želiš da osvežiš i klikni <b>„Sačuvaj u online bazu”</b>. Svim računarima u apotekama podaci će odmah biti dostupni.
         </p>
 
         <div class="admin-grid">
@@ -891,9 +978,9 @@
         </div>
 
         <div class="admin-pass-row">
-          <input type="text" id="adminPasswordInput" placeholder="Lozinka za otključavanje u apotekama..." />
-          <button type="button" class="btn-success" onclick="generateAndDownloadPackage()">
-            💾 Sačuvaj i preuzmi lageri.dat
+          <input type="text" id="adminPasswordInput" placeholder="Zajednička lozinka za pristup..." />
+          <button type="button" class="btn-success" id="saveAdminBtn" onclick="saveAdminToFirebase()">
+            ☁️ Sačuvaj u online bazu
           </button>
         </div>
       </div>
@@ -901,11 +988,21 @@
   </div>
 
   <script>
-    const STORAGE_PASS_KEY = 'apoteka_popis_pass_v2';
-    const STORAGE_SELECTED_WH_KEY = 'apoteka_popis_selected_wh_v2';
-    const STORAGE_CATALOG_KEY = 'apoteka_popis_catalog_v2';
-    const STORAGE_CATALOG_META_KEY = 'apoteka_popis_catalog_meta_v2';
-    const STORAGE_ROWS_KEY = 'apoteka_popis_rows_v2';
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBorwQ3o-rBlbYuCDhaXzg5tF0SNJHBF_Y",
+      authDomain: "provera-stanja.firebaseapp.com",
+      databaseURL: "https://provera-stanja-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "provera-stanja",
+      storageBucket: "provera-stanja.firebasestorage.app",
+      messagingSenderId: "76222433037",
+      appId: "1:76222433037:web:8601810102e9af459b9244",
+      measurementId: "G-7DHVE70XW5"
+    };
+
+    const STORAGE_PASS_KEY = 'apoteka_popis_pass_v3';
+    const STORAGE_SELECTED_WH_KEY = 'apoteka_popis_selected_wh_v3';
+    const STORAGE_SELECTED_POPIS_KEY = 'apoteka_popis_selected_popis_v3';
+    const STORAGE_OPERATOR_KEY = 'apoteka_popis_operator_v3';
 
     const COLUMNS = [
       { key: 'rowNum', label: '#', type: 'number', width: '48px' },
@@ -920,35 +1017,30 @@
       { key: 'stanje', label: 'stanje', type: 'number', width: '86px', num: true },
       { key: 'razlika', label: 'razlika', type: 'number', width: '86px', num: true },
       { key: 'cena', label: 'cena', type: 'number', width: '88px', num: true },
-      { key: 'vrednost', label: 'vrednost', type: 'number', width: '98px', num: true }
+      { key: 'vrednost', label: 'vrednost', type: 'number', width: '98px', num: true },
+      { key: 'uneo', label: 'uneo', type: 'text', width: '105px' }
     ];
 
+    let db = null;
+    let vaultRootRef = null;
     let currentPassword = '';
-    let decryptedBundle = {
-      warehouses: {
-        '1': null,
-        '2': null,
-        '3': null,
-        '4': null
-      }
-    };
-    let adminDraftWarehouses = {
-      '1': null,
-      '2': null,
-      '3': null,
-      '4': null
-    };
+    let warehousesData = { '1': null, '2': null, '3': null, '4': null };
+    let adminDraftWarehouses = { '1': null, '2': null, '3': null, '4': null };
+    let adminDirtyFlags = { '1': false, '2': false, '3': false, '4': false };
 
     let selectedWarehouseId = null;
+    let selectedPopisId = null;
+    let popisiListRef = null;
+    let currentRowsRef = null;
+
     let catalog = [];
     let catalogMap = new Map();
     let rows = [];
     let filteredResults = [];
     let activeDropdownIndex = 0;
 
-    // Stanje za sortiranje i filtriranje
-    let sortState = { key: null, dir: null }; // dir: 'asc' | 'desc' | null
-    let columnFilters = {}; // { [key]: { op: string, val: string } }
+    let sortState = { key: null, dir: null };
+    let columnFilters = {};
     let activeFilterColKey = null;
 
     const codeInput = document.getElementById('codeInput');
@@ -961,104 +1053,47 @@
     const catalogStatus = document.getElementById('catalogStatus');
     const filterPopover = document.getElementById('filterPopover');
 
-    // --- Kriptografija (AES-GCM 256-bit) ---
-    function arrayBufferToBase64(buffer) {
-      let binary = '';
-      const bytes = new Uint8Array(buffer);
-      const chunk = 0x8000;
-      for (let i = 0; i < bytes.length; i += chunk) {
-        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    function initFirebase() {
+      if (!FIREBASE_CONFIG.databaseURL || FIREBASE_CONFIG.databaseURL.includes('OVDE_PROJECT_ID')) {
+        return false;
       }
-      return btoa(binary);
-    }
-
-    function base64ToArrayBuffer(base64) {
-      const binary = atob(base64);
-      const len = binary.length;
-      const bytes = new Uint8Array(len);
-      for (let i = 0; i < len; i++) {
-        bytes[i] = binary.charCodeAt(i);
+      if (!firebase.apps.length) {
+        firebase.initializeApp(FIREBASE_CONFIG);
       }
-      return bytes.buffer;
-    }
+      db = firebase.database();
 
-    async function deriveKey(password, salt) {
-      const enc = new TextEncoder();
-      const keyMaterial = await crypto.subtle.importKey(
-        'raw',
-        enc.encode(password),
-        'PBKDF2',
-        false,
-        ['deriveKey']
-      );
-      return crypto.subtle.deriveKey(
-        {
-          name: 'PBKDF2',
-          salt: salt,
-          iterations: 100000,
-          hash: 'SHA-256'
-        },
-        keyMaterial,
-        { name: 'AES-GCM', length: 256 },
-        false,
-        ['encrypt', 'decrypt']
-      );
-    }
-
-    async function encryptPayload(obj, password) {
-      if (!window.crypto || !window.crypto.subtle) {
-        throw new Error('Enkripcija zahteva HTTPS vezu (Netlify / GitHub Pages).');
-      }
-      const salt = crypto.getRandomValues(new Uint8Array(16));
-      const iv = crypto.getRandomValues(new Uint8Array(12));
-      const key = await deriveKey(password, salt);
-      const enc = new TextEncoder();
-      const encoded = enc.encode(JSON.stringify(obj));
-      const cipherBuffer = await crypto.subtle.encrypt(
-        { name: 'AES-GCM', iv: iv },
-        key,
-        encoded
-      );
-      return JSON.stringify({
-        v: 1,
-        salt: arrayBufferToBase64(salt),
-        iv: arrayBufferToBase64(iv),
-        data: arrayBufferToBase64(cipherBuffer)
+      db.ref('.info/connected').on('value', snap => {
+        const statusEl = document.getElementById('syncStatus');
+        if (snap.val() === true) {
+          statusEl.textContent = '● Povezano uživo';
+          statusEl.style.background = 'var(--success-bg)';
+          statusEl.style.color = 'var(--success)';
+        } else {
+          statusEl.textContent = '○ Povezivanje...';
+          statusEl.style.background = 'var(--dup-bg)';
+          statusEl.style.color = 'var(--dup-text)';
+        }
       });
+      return true;
     }
 
-    async function decryptPayload(encryptedJsonStr, password) {
-      if (!window.crypto || !window.crypto.subtle) {
-        throw new Error('Dekripcija zahteva HTTPS vezu (Netlify / GitHub Pages).');
-      }
-      const parsed = JSON.parse(encryptedJsonStr);
-      const salt = new Uint8Array(base64ToArrayBuffer(parsed.salt));
-      const iv = new Uint8Array(base64ToArrayBuffer(parsed.iv));
-      const cipherBuffer = base64ToArrayBuffer(parsed.data);
-      const key = await deriveKey(password, salt);
-      const decryptedBuffer = await crypto.subtle.decrypt(
-        { name: 'AES-GCM', iv: iv },
-        key,
-        cipherBuffer
-      );
-      const dec = new TextDecoder();
-      return JSON.parse(dec.decode(decryptedBuffer));
+    async function hashPassword(pass) {
+      const enc = new TextEncoder().encode('apoteka_salt_' + pass);
+      const buf = await crypto.subtle.digest('SHA-256', enc);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
     }
 
-    // --- Prijava i učitavanje lageri.dat sa servera ---
-    async function fetchEncryptedBundle() {
-      const resp = await fetch('./lageri.dat?t=' + Date.now(), { cache: 'no-store' });
-      if (!resp.ok) {
-        if (resp.status === 404) return null;
-        throw new Error('Greška pri preuzimanju lageri.dat sa servera.');
-      }
-      return await resp.text();
-    }
-
+    // --- Prijava ---
     async function handleLogin(autoPass = null) {
       const passInput = document.getElementById('loginPasswordInput');
       const errDiv = document.getElementById('loginError');
-      const pass = autoPass !== null ? autoPass : passInput.value;
+      const pass = (autoPass !== null ? autoPass : passInput.value).trim();
+
+      if (!initFirebase()) {
+        errDiv.innerHTML = 'Firebase nije podešen. Otvori <b>index.html</b> i unesi podatke u <b>FIREBASE_CONFIG</b> na vrhu skripte.';
+        errDiv.style.display = 'block';
+        return;
+      }
 
       if (!pass) {
         errDiv.textContent = 'Unesi lozinku.';
@@ -1069,65 +1104,89 @@
       errDiv.style.display = 'none';
 
       try {
-        const rawText = await fetchEncryptedBundle();
-        if (!rawText) {
-          errDiv.innerHTML = 'Fajl <b>lageri.dat</b> još nije postavljen na server. Klikni na link ispod da ga kreiraš u Admin režimu.';
+        const hash = await hashPassword(pass);
+        const ref = db.ref(`vault_${hash}`);
+        const snap = await ref.child('authCheck').once('value');
+
+        if (snap.val() !== 'OK') {
+          localStorage.removeItem(STORAGE_PASS_KEY);
+          errDiv.innerHTML = 'Pogrešna lozinka ili baza još nije inicijalizovana. Za prvo podešavanje klikni na link ispod.';
           errDiv.style.display = 'block';
           return;
         }
 
-        const bundle = await decryptPayload(rawText, pass);
-        decryptedBundle = bundle;
         currentPassword = pass;
+        vaultRootRef = ref;
         localStorage.setItem(STORAGE_PASS_KEY, pass);
 
         document.getElementById('loginScreen').style.display = 'none';
         document.getElementById('appContainer').style.display = 'block';
 
-        renderWarehouseCards();
-        restoreLocalSession();
+        restoreOperatorName();
+        subscribeToWarehouses();
       } catch (e) {
-        localStorage.removeItem(STORAGE_PASS_KEY);
-        errDiv.textContent = 'Pogrešna lozinka ili oštećen fajl sa podacima.';
+        errDiv.textContent = 'Greška pri povezivanju sa bazom: ' + e.message;
         errDiv.style.display = 'block';
       }
     }
 
     function enterAdminSetupMode(e) {
       if (e) e.preventDefault();
+      if (!initFirebase()) {
+        alert('Prvo unesi FIREBASE_CONFIG podatke u index.html fajlu.');
+        return;
+      }
       document.getElementById('loginScreen').style.display = 'none';
       document.getElementById('appContainer').style.display = 'block';
       openAdminModal();
     }
 
     function logout() {
+      detachAllListeners();
       localStorage.removeItem(STORAGE_PASS_KEY);
       currentPassword = '';
+      vaultRootRef = null;
       document.getElementById('loginPasswordInput').value = '';
       document.getElementById('appContainer').style.display = 'none';
       document.getElementById('loginScreen').style.display = 'flex';
     }
 
-    async function refreshOnlineData() {
-      if (!currentPassword) {
-        alert('Nisi prijavljen lozinkom.');
-        return;
+    function detachAllListeners() {
+      if (vaultRootRef) {
+        vaultRootRef.child('warehousesMeta').off();
       }
-      try {
-        const rawText = await fetchEncryptedBundle();
-        if (!rawText) {
-          alert('Fajl lageri.dat nije pronađen na serveru.');
-          return;
-        }
-        decryptedBundle = await decryptPayload(rawText, currentPassword);
+      if (popisiListRef) {
+        popisiListRef.off();
+        popisiListRef = null;
+      }
+      if (currentRowsRef) {
+        currentRowsRef.off();
+        currentRowsRef = null;
+      }
+    }
+
+    // --- Praćenje lagera apoteka 1-4 ---
+    function subscribeToWarehouses() {
+      vaultRootRef.child('warehousesMeta').on('value', snap => {
+        const meta = snap.val() || {};
+        ['1', '2', '3', '4'].forEach(id => {
+          if (meta[id]) {
+            warehousesData[id] = {
+              ...(warehousesData[id] || {}),
+              updatedAt: meta[id].updatedAt,
+              count: meta[id].count
+            };
+          } else {
+            warehousesData[id] = null;
+          }
+        });
         renderWarehouseCards();
-        if (selectedWarehouseId && decryptedBundle.warehouses[selectedWarehouseId]) {
-          selectWarehouse(selectedWarehouseId, true);
+
+        const savedWh = localStorage.getItem(STORAGE_SELECTED_WH_KEY);
+        if (!selectedWarehouseId && savedWh && warehousesData[savedWh]) {
+          selectWarehouse(savedWh, true);
         }
-        alert('Podaci za apoteke su uspešno osveženi sa servera.');
-      } catch (e) {
-        alert('Greška pri osvežavanju podataka: ' + e.message);
-      }
+      });
     }
 
     function renderWarehouseCards() {
@@ -1135,69 +1194,230 @@
         const card = document.getElementById(`whCard_${id}`);
         const countEl = document.getElementById(`whCount_${id}`);
         const dateEl = document.getElementById(`whDate_${id}`);
-        const wh = decryptedBundle.warehouses ? decryptedBundle.warehouses[id] : null;
+        const wh = warehousesData[id];
 
         card.classList.toggle('active', selectedWarehouseId === id);
 
-        if (wh && wh.items && wh.items.length > 0) {
+        if (wh && wh.count > 0) {
           card.classList.remove('empty');
-          countEl.textContent = `${wh.items.length} art.`;
+          countEl.textContent = `${wh.count} art.`;
           dateEl.innerHTML = `Ažurirano: <b>${escapeHtml(wh.updatedAt)}</b>`;
         } else {
           card.classList.add('empty');
           countEl.textContent = '';
-          dateEl.textContent = 'Nema podataka';
+          dateEl.textContent = 'Nema podataka u bazi';
         }
       });
     }
 
-    function selectWarehouse(id, silent = false) {
-      const wh = decryptedBundle.warehouses ? decryptedBundle.warehouses[id] : null;
-      if (!wh || !wh.items || wh.items.length === 0) {
-        if (!silent) alert(`Apoteka ${id} trenutno nema učitane podatke.`);
+    async function selectWarehouse(id, silent = false) {
+      if (!vaultRootRef) return;
+      const whMeta = warehousesData[id];
+      if (!whMeta || !whMeta.count) {
+        if (!silent) alert(`Apoteka ${id} još uvek nema učitan lager u bazi.`);
         return;
       }
 
       selectedWarehouseId = id;
-      catalog = wh.items.map(item => ({
-        ...item,
-        searchNorm: normalizeText(`${item.sifra} ${item.naziv}`)
-      }));
-      rebuildCatalogMap();
-
       localStorage.setItem(STORAGE_SELECTED_WH_KEY, id);
-      try {
-        localStorage.setItem(STORAGE_CATALOG_KEY, JSON.stringify(wh.items));
-        localStorage.setItem(STORAGE_CATALOG_META_KEY, JSON.stringify({
-          label: `Apoteka ${id}`,
-          updatedAt: wh.updatedAt
-        }));
-      } catch (e) {}
+      renderWarehouseCards();
+      catalogStatus.textContent = `Učitavanje Apoteke ${id}...`;
 
-      rows.forEach(r => {
-        const found = catalogMap.get(String(r.sifra));
-        if (found) {
-          r.naziv = found.naziv;
-          r.stanje = found.stanje;
-          r.cena = found.cena;
+      try {
+        const snap = await vaultRootRef.child(`warehousesItems/${id}`).once('value');
+        const items = snap.val() || [];
+
+        warehousesData[id].items = items;
+        catalog = items.map(item => ({
+          ...item,
+          searchNorm: normalizeText(`${item.sifra} ${item.naziv}`)
+        }));
+        rebuildCatalogMap();
+
+        updateCatalogBadge(`Apoteka ${id} (${whMeta.updatedAt})`);
+        subscribeToPopisiList(id);
+        renderTable();
+      } catch (e) {
+        alert('Greška pri učitavanju artikala za Apoteku ' + id + ': ' + e.message);
+      }
+    }
+
+    // --- Upravljanje brojevima popisa (npr. 4-1, 4-15) ---
+    function subscribeToPopisiList(whId) {
+      if (popisiListRef) {
+        popisiListRef.off();
+      }
+      popisiListRef = vaultRootRef.child(`popisiMeta/${whId}`);
+      popisiListRef.on('value', snap => {
+        const allMeta = snap.val() || {};
+        const selectEl = document.getElementById('popisSelect');
+
+        const ids = Object.keys(allMeta).sort((a, b) => {
+          const numA = parseInt(a.split('-')[1] || '0', 10);
+          const numB = parseInt(b.split('-')[1] || '0', 10);
+          return numB - numA;
+        });
+
+        if (ids.length === 0) {
+          selectEl.innerHTML = `<option value="">-- Nema popisa (klikni + Novi popis) --</option>`;
+        } else {
+          selectEl.innerHTML = `<option value="">-- Izaberi broj popisa (${ids.length}) --</option>` +
+            ids.map(pid => {
+              const info = allMeta[pid];
+              return `<option value="${escapeHtml(pid)}">${escapeHtml(pid)} (${escapeHtml(info.createdAt || '')})</option>`;
+            }).join('');
+        }
+
+        const savedPopis = localStorage.getItem(`${STORAGE_SELECTED_POPIS_KEY}_${whId}`);
+        if (selectedPopisId && allMeta[selectedPopisId]) {
+          selectEl.value = selectedPopisId;
+        } else if (savedPopis && allMeta[savedPopis]) {
+          selectEl.value = savedPopis;
+          connectToPopis(savedPopis);
+        } else {
+          disconnectCurrentPopis();
         }
       });
+    }
 
-      saveState();
-      renderWarehouseCards();
-      updateCatalogBadge(`Apoteka ${id} (${wh.updatedAt})`);
-      renderTable();
+    async function createNewPopis() {
+      if (!selectedWarehouseId || !vaultRootRef) {
+        alert('Prvo izaberi apoteku (Apoteka 1–4) gore.');
+        return;
+      }
+
+      try {
+        const metaSnap = await vaultRootRef.child(`popisiMeta/${selectedWarehouseId}`).once('value');
+        const existing = metaSnap.val() || {};
+        let maxNum = 0;
+
+        Object.keys(existing).forEach(key => {
+          const parts = key.split('-');
+          const n = parseInt(parts[1], 10);
+          if (!isNaN(n) && n > maxNum) maxNum = n;
+        });
+
+        const nextNum = maxNum + 1;
+        const newPopisId = `${selectedWarehouseId}-${nextNum}`;
+        const nowStr = formatSerbianDateTime(new Date());
+        const opName = getOperatorName() || 'Nepoznato';
+
+        await vaultRootRef.child(`popisiMeta/${selectedWarehouseId}/${newPopisId}`).set({
+          createdAt: nowStr,
+          createdBy: opName
+        });
+
+        connectToPopis(newPopisId);
+        codeInput.focus();
+      } catch (e) {
+        alert('Greška pri kreiranju novog popisa: ' + e.message);
+      }
+    }
+
+    function handlePopisSelectChange(popisId) {
+      if (!popisId) {
+        disconnectCurrentPopis();
+        return;
+      }
+      connectToPopis(popisId);
       codeInput.focus();
     }
 
-    // --- Admin modal ---
-    function openAdminModal() {
-      adminDraftWarehouses = {
-        '1': decryptedBundle.warehouses['1'] ? JSON.parse(JSON.stringify(decryptedBundle.warehouses['1'])) : null,
-        '2': decryptedBundle.warehouses['2'] ? JSON.parse(JSON.stringify(decryptedBundle.warehouses['2'])) : null,
-        '3': decryptedBundle.warehouses['3'] ? JSON.parse(JSON.stringify(decryptedBundle.warehouses['3'])) : null,
-        '4': decryptedBundle.warehouses['4'] ? JSON.parse(JSON.stringify(decryptedBundle.warehouses['4'])) : null
-      };
+    function disconnectCurrentPopis() {
+      if (currentRowsRef) {
+        currentRowsRef.off();
+        currentRowsRef = null;
+      }
+      selectedPopisId = null;
+      rows = [];
+      const pill = document.getElementById('activePopisPill');
+      pill.style.display = 'none';
+      renderTable();
+    }
+
+    function connectToPopis(popisId) {
+      if (!selectedWarehouseId || !vaultRootRef) return;
+
+      if (currentRowsRef) {
+        currentRowsRef.off();
+      }
+
+      selectedPopisId = popisId;
+      localStorage.setItem(`${STORAGE_SELECTED_POPIS_KEY}_${selectedWarehouseId}`, popisId);
+
+      const selectEl = document.getElementById('popisSelect');
+      if (selectEl) selectEl.value = popisId;
+
+      const pill = document.getElementById('activePopisPill');
+      pill.textContent = `Aktivno: ${popisId}`;
+      pill.style.display = 'inline-block';
+
+      currentRowsRef = vaultRootRef.child(`popisiRows/${selectedWarehouseId}/${popisId}`);
+      currentRowsRef.on('value', snap => {
+        const val = snap.val() || {};
+        const loadedRows = Object.entries(val).map(([key, item]) => ({
+          firebaseKey: key,
+          sifra: item.sifra || '',
+          naziv: item.naziv || '',
+          oficina: item.oficina !== undefined ? String(item.oficina) : '',
+          lek: item.lek !== undefined ? String(item.lek) : '',
+          magacin: item.magacin !== undefined ? String(item.magacin) : '',
+          podrum: item.podrum !== undefined ? String(item.podrum) : '',
+          stanje: item.stanje !== undefined ? item.stanje : 0,
+          cena: item.cena !== undefined ? item.cena : 0,
+          uneo: item.uneo || '',
+          createdAt: item.createdAt || 0
+        }));
+
+        loadedRows.sort((a, b) => a.createdAt - b.createdAt);
+
+        const activeEl = document.activeElement;
+        const activeId = activeEl && activeEl.classList.contains('qty-input') ? activeEl.id : null;
+        const selStart = activeId ? activeEl.selectionStart : null;
+
+        rows = loadedRows;
+        renderTable();
+
+        if (activeId) {
+          const restoredInput = document.getElementById(activeId);
+          if (restoredInput) {
+            restoredInput.focus();
+            if (selStart !== null) {
+              try { restoredInput.setSelectionRange(selStart, selStart); } catch (e) {}
+            }
+          }
+        }
+      });
+    }
+
+    // --- Ime korisnika / kase ---
+    function saveOperatorName(val) {
+      localStorage.setItem(STORAGE_OPERATOR_KEY, val);
+    }
+
+    function restoreOperatorName() {
+      const saved = localStorage.getItem(STORAGE_OPERATOR_KEY) || '';
+      document.getElementById('operatorNameInput').value = saved;
+    }
+
+    function getOperatorName() {
+      return document.getElementById('operatorNameInput').value.trim();
+    }
+
+    // --- Admin modal (direktan upload u Firebase) ---
+    async function openAdminModal() {
+      adminDraftWarehouses = { '1': null, '2': null, '3': null, '4': null };
+      adminDirtyFlags = { '1': false, '2': false, '3': false, '4': false };
+
+      ['1', '2', '3', '4'].forEach(id => {
+        if (warehousesData[id]) {
+          adminDraftWarehouses[id] = {
+            updatedAt: warehousesData[id].updatedAt,
+            count: warehousesData[id].count
+          };
+        }
+      });
+
       document.getElementById('adminPasswordInput').value = currentPassword || '';
       updateAdminSlotsUI();
       document.getElementById('adminModal').style.display = 'flex';
@@ -1211,14 +1431,90 @@
       ['1', '2', '3', '4'].forEach(id => {
         const el = document.getElementById(`adminStatus_${id}`);
         const wh = adminDraftWarehouses[id];
-        if (wh && wh.items && wh.items.length > 0) {
-          el.innerHTML = `<span style="color:var(--success); font-weight:600;">✔ ${wh.items.length} artikala</span><br>Ažurirano: <b>${escapeHtml(wh.updatedAt)}</b>`;
+        if (wh && wh.count > 0) {
+          const badge = adminDirtyFlags[id] ? ' <span style="color:#d97706;">(Novo - spremno za slanje)</span>' : '';
+          el.innerHTML = `<span style="color:var(--success); font-weight:600;">✔ ${wh.count} artikala</span>${badge}<br>Ažurirano: <b>${escapeHtml(wh.updatedAt)}</b>`;
         } else {
           el.textContent = 'Nema učitanih podataka';
         }
       });
     }
 
+    function handleAdminFileUpload(id, inputEl) {
+      const file = inputEl.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        const items = parseExcelBufferToItems(evt.target.result);
+        if (items.length === 0) {
+          alert('Nisu pronađene kolone sifra_robe i robe_naziv u izabranoj tabeli.');
+          return;
+        }
+        adminDraftWarehouses[id] = {
+          updatedAt: formatSerbianDateTime(new Date()),
+          count: items.length,
+          items: items
+        };
+        adminDirtyFlags[id] = true;
+        updateAdminSlotsUI();
+      };
+      reader.readAsArrayBuffer(file);
+      inputEl.value = '';
+    }
+
+    async function saveAdminToFirebase() {
+      const pass = document.getElementById('adminPasswordInput').value.trim();
+      if (!pass) {
+        alert('Unesi zajedničku lozinku za pristup.');
+        return;
+      }
+
+      const btn = document.getElementById('saveAdminBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ Čuvanje u bazu...';
+
+      try {
+        const hash = await hashPassword(pass);
+        const targetVault = db.ref(`vault_${hash}`);
+
+        await targetVault.child('authCheck').set('OK');
+
+        for (const id of ['1', '2', '3', '4']) {
+          if (adminDirtyFlags[id] && adminDraftWarehouses[id]) {
+            const wh = adminDraftWarehouses[id];
+            await targetVault.child(`warehousesItems/${id}`).set(wh.items);
+            await targetVault.child(`warehousesMeta/${id}`).set({
+              updatedAt: wh.updatedAt,
+              count: wh.count
+            });
+          }
+        }
+
+        currentPassword = pass;
+        localStorage.setItem(STORAGE_PASS_KEY, pass);
+
+        if (!vaultRootRef || vaultRootRef.key !== targetVault.key) {
+          detachAllListeners();
+          vaultRootRef = targetVault;
+          subscribeToWarehouses();
+        }
+
+        if (selectedWarehouseId && adminDirtyFlags[selectedWarehouseId]) {
+          await selectWarehouse(selectedWarehouseId, true);
+        }
+
+        closeAdminModal();
+        alert('Podaci su uspešno sačuvani u online bazu!');
+      } catch (e) {
+        alert('Greška pri upisu u bazu: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '☁️ Sačuvaj u online bazu';
+      }
+    }
+
+    // --- Pomoćne funkcije za Excel i tekst ---
     function formatSerbianDateTime(dateObj) {
       const pad = n => String(n).padStart(2, '0');
       return `${pad(dateObj.getDate())}.${pad(dateObj.getMonth() + 1)}.${dateObj.getFullYear()}. u ${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
@@ -1253,65 +1549,6 @@
       return parsed;
     }
 
-    function handleAdminFileUpload(id, inputEl) {
-      const file = inputEl.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function (evt) {
-        const items = parseExcelBufferToItems(evt.target.result);
-        if (items.length === 0) {
-          alert('Nisu pronađene kolone sifra_robe i robe_naziv u izabranoj tabeli.');
-          return;
-        }
-        adminDraftWarehouses[id] = {
-          updatedAt: formatSerbianDateTime(new Date()),
-          items: items
-        };
-        updateAdminSlotsUI();
-      };
-      reader.readAsArrayBuffer(file);
-      inputEl.value = '';
-    }
-
-    async function generateAndDownloadPackage() {
-      const pass = document.getElementById('adminPasswordInput').value.trim();
-      if (!pass) {
-        alert('Unesi lozinku kojom će apoteke otključavati podatke.');
-        return;
-      }
-
-      const hasAny = ['1', '2', '3', '4'].some(id => adminDraftWarehouses[id] && adminDraftWarehouses[id].items.length > 0);
-      if (!hasAny) {
-        alert('Učitaj bar jednu apoteku (1, 2, 3 ili 4) pre čuvanja.');
-        return;
-      }
-
-      try {
-        const payload = { warehouses: adminDraftWarehouses };
-        const encryptedText = await encryptPayload(payload, pass);
-
-        const blob = new Blob([encryptedText], { type: 'application/octet-stream' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'lageri.dat';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-
-        decryptedBundle = payload;
-        currentPassword = pass;
-        localStorage.setItem(STORAGE_PASS_KEY, pass);
-        renderWarehouseCards();
-        alert('Fajl lageri.dat je preuzet! Sada ga prevuci na GitHub pored index.html.');
-      } catch (e) {
-        alert('Greška pri šifrovanju: ' + e.message);
-      }
-    }
-
-    // --- Pomoćne funkcije za popis ---
     function normalizeText(str) {
       if (!str) return '';
       return String(str)
@@ -1335,45 +1572,6 @@
       return Number(num.toFixed(decimals));
     }
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_ROWS_KEY, JSON.stringify(rows));
-      } catch (e) {}
-    }
-
-    function restoreLocalSession() {
-      try {
-        const savedRows = localStorage.getItem(STORAGE_ROWS_KEY);
-        if (savedRows) {
-          rows = JSON.parse(savedRows);
-        }
-
-        const savedWhId = localStorage.getItem(STORAGE_SELECTED_WH_KEY);
-        if (savedWhId && decryptedBundle.warehouses && decryptedBundle.warehouses[savedWhId]) {
-          selectWarehouse(savedWhId, true);
-          return;
-        }
-
-        const savedCatalog = localStorage.getItem(STORAGE_CATALOG_KEY);
-        const savedMeta = localStorage.getItem(STORAGE_CATALOG_META_KEY);
-        if (savedCatalog) {
-          const items = JSON.parse(savedCatalog);
-          catalog = items.map(item => ({
-            ...item,
-            searchNorm: normalizeText(`${item.sifra} ${item.naziv}`)
-          }));
-          rebuildCatalogMap();
-          if (savedMeta) {
-            const meta = JSON.parse(savedMeta);
-            const cleanLabel = meta.label ? meta.label.replace(/^Lager\s+/i, 'Apoteka ') : 'Lokalni fajl';
-            updateCatalogBadge(`${cleanLabel} (${meta.updatedAt})`);
-          }
-        }
-      } catch (e) {}
-      renderTable();
-      codeInput.focus();
-    }
-
     function rebuildCatalogMap() {
       catalogMap.clear();
       catalog.forEach(item => {
@@ -1385,7 +1583,7 @@
       catalogStatus.textContent = text ? `${text} • ${catalog.length} art.` : `Učitano artikala: ${catalog.length}`;
     }
 
-    // Lokalni Excel import
+    // Lokalni Excel import (opciona rezerva)
     document.getElementById('importFile').addEventListener('change', function (e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -1398,9 +1596,6 @@
           return;
         }
 
-        selectedWarehouseId = null;
-        renderWarehouseCards();
-
         catalog = items.map(item => ({
           ...item,
           searchNorm: normalizeText(`${item.sifra} ${item.naziv}`)
@@ -1408,33 +1603,14 @@
         rebuildCatalogMap();
 
         const nowStr = formatSerbianDateTime(new Date());
-        try {
-          localStorage.setItem(STORAGE_CATALOG_KEY, JSON.stringify(items));
-          localStorage.setItem(STORAGE_CATALOG_META_KEY, JSON.stringify({
-            label: 'Lokalni fajl',
-            updatedAt: nowStr
-          }));
-        } catch (err) {}
-
-        rows.forEach(r => {
-          const found = catalogMap.get(String(r.sifra));
-          if (found) {
-            r.naziv = found.naziv;
-            r.stanje = found.stanje;
-            r.cena = found.cena;
-          }
-        });
-
         updateCatalogBadge(`Lokalni fajl (${nowStr})`);
-        saveState();
-        renderTable();
         codeInput.focus();
       };
       reader.readAsArrayBuffer(file);
       e.target.value = '';
     });
 
-    // Glavno polje za unos šifre
+    // --- Unos šifre i pretraga po nazivu ---
     codeInput.addEventListener('input', function () {
       codeError.style.display = 'none';
     });
@@ -1449,8 +1625,24 @@
           return;
         }
 
-        if (catalog.length === 0) {
-          codeError.textContent = 'Prvo izaberi apoteku (1–4) gore ili učitaj lokalni Excel.';
+        if (rawCode === '/') {
+          this.value = '';
+          codeError.style.display = 'none';
+          if (rows.length > 0 && currentRowsRef) {
+            const lastRow = rows[rows.length - 1];
+            deleteRow(lastRow.firebaseKey);
+          }
+          return;
+        }
+
+        if (!selectedWarehouseId || catalog.length === 0) {
+          codeError.textContent = 'Prvo izaberi apoteku (1–4) gore.';
+          codeError.style.display = 'block';
+          return;
+        }
+
+        if (!selectedPopisId) {
+          codeError.textContent = 'Prvo izaberi postojeći ili kreiraj "+ Novi popis" gore.';
           codeError.style.display = 'block';
           return;
         }
@@ -1467,10 +1659,13 @@
       }
     });
 
-    // Modal za pretragu po nazivu
     function openNameModal() {
-      if (catalog.length === 0) {
-        alert('Prvo izaberi apoteku (1–4) gore ili učitaj lokalni Excel.');
+      if (!selectedWarehouseId || catalog.length === 0) {
+        alert('Prvo izaberi apoteku (1–4) gore.');
+        return;
+      }
+      if (!selectedPopisId) {
+        alert('Prvo izaberi broj popisa ili klikni "+ Novi popis" gore.');
         return;
       }
       codeError.style.display = 'none';
@@ -1591,9 +1786,17 @@
       }
     }
 
-    function selectItem(item) {
-      const newRow = {
-        id: Date.now() + Math.random(),
+    async function selectItem(item) {
+      if (!currentRowsRef) {
+        alert('Izaberi broj popisa pre unosa.');
+        return;
+      }
+
+      const newRef = currentRowsRef.push();
+      const newKey = newRef.key;
+      const opName = getOperatorName();
+
+      const payload = {
         sifra: item.sifra,
         naziv: item.naziv,
         oficina: '',
@@ -1601,21 +1804,21 @@
         magacin: '',
         podrum: '',
         stanje: item.stanje,
-        cena: item.cena
+        cena: item.cena,
+        uneo: opName,
+        createdAt: firebase.database.ServerValue.TIMESTAMP
       };
 
-      rows.push(newRow);
       codeInput.value = '';
+      await newRef.set(payload);
 
-      saveState();
-      renderTable();
-
-      const lastIndex = rows.length - 1;
-      const oficinaInput = document.getElementById(`oficina_${lastIndex}`);
-      if (oficinaInput) {
-        oficinaInput.focus();
-        oficinaInput.select();
-      }
+      setTimeout(() => {
+        const oficinaInput = document.getElementById(`oficina_${newKey}`);
+        if (oficinaInput) {
+          oficinaInput.focus();
+          oficinaInput.select();
+        }
+      }, 40);
     }
 
     // --- Zaglavlja, Sort i Filter ---
@@ -1723,11 +1926,7 @@
     function toggleFilterInputVisibility() {
       const op = document.getElementById('filterOperator').value;
       const valInput = document.getElementById('filterValueInput');
-      if (op === 'empty' || op === 'notempty') {
-        valInput.style.display = 'none';
-      } else {
-        valInput.style.display = 'block';
-      }
+      valInput.style.display = (op === 'empty' || op === 'notempty') ? 'none' : 'block';
     }
 
     function closeFilterPopover() {
@@ -1785,6 +1984,7 @@
         case 'razlika': return rowObj.razlika;
         case 'cena': return rowObj.cena;
         case 'vrednost': return rowObj.vrednost;
+        case 'uneo': return rowObj.uneo || '';
         default: return '';
       }
     }
@@ -1800,12 +2000,8 @@
           : getSortAndFilterValue(rowObj, colKey);
         const numVal = getSortAndFilterValue(rowObj, colKey);
 
-        if (op === 'empty') {
-          return rawField === '' || numVal === 0;
-        }
-        if (op === 'notempty') {
-          return rawField !== '' && numVal !== 0;
-        }
+        if (op === 'empty') return rawField === '' || numVal === 0;
+        if (op === 'notempty') return rawField !== '' && numVal !== 0;
 
         const target = parseNum(filterObj.val);
         if (op === 'eq') return Math.abs(numVal - target) < 0.0001;
@@ -1942,8 +2138,19 @@
       const visibleRows = applyFilterAndSort(computed);
       updateSummaryUI(computed, visibleRows);
 
+      if (!selectedPopisId) {
+        tableBody.innerHTML = `<tr><td colspan="15" style="text-align:center; padding:24px; color:var(--muted);">Izaberi apoteku gore, a zatim broj popisa ili klikni <b>+ Novi popis</b>.</td></tr>`;
+        return;
+      }
+
+      if (visibleRows.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="15" style="text-align:center; padding:24px; color:var(--muted);">Nema unetih stavki za prikaz u popisu <b>${escapeHtml(selectedPopisId)}</b>.</td></tr>`;
+        return;
+      }
+
       tableBody.innerHTML = visibleRows.map(r => {
         const idx = r.origIdx;
+        const fKey = r.firebaseKey;
         const diffRounded = formatNum(r.razlika, 3);
         const valRounded = formatNum(r.vrednost, 2);
         const diffClass = diffRounded < 0 ? 'diff-neg' : (diffRounded > 0 ? 'diff-pos' : '');
@@ -1955,55 +2162,59 @@
             <td>${escapeHtml(r.naziv)}</td>
             <td><b>${escapeHtml(r.sifra)}</b></td>
             <td class="num">
-              <input id="oficina_${idx}" class="qty-input" type="text" value="${r.oficina}"
-                oninput="updateQtyLive(${idx}, 'oficina', this.value)"
-                onkeydown="handleQtyKey(event, ${idx}, 'oficina')" />
+              <input id="oficina_${fKey}" class="qty-input" type="text" value="${escapeHtml(r.oficina)}"
+                oninput="updateQtyLive('${fKey}', 'oficina', this.value)"
+                onkeydown="handleQtyKey(event, '${fKey}', 'oficina')" />
             </td>
             <td class="num">
-              <input id="lek_${idx}" class="qty-input" type="text" value="${r.lek}"
-                oninput="updateQtyLive(${idx}, 'lek', this.value)"
-                onkeydown="handleQtyKey(event, ${idx}, 'lek')" />
+              <input id="lek_${fKey}" class="qty-input" type="text" value="${escapeHtml(r.lek)}"
+                oninput="updateQtyLive('${fKey}', 'lek', this.value)"
+                onkeydown="handleQtyKey(event, '${fKey}', 'lek')" />
             </td>
             <td class="num">
-              <input id="magacin_${idx}" class="qty-input" type="text" value="${r.magacin}"
-                oninput="updateQtyLive(${idx}, 'magacin', this.value)"
-                onkeydown="handleQtyKey(event, ${idx}, 'magacin')" />
+              <input id="magacin_${fKey}" class="qty-input" type="text" value="${escapeHtml(r.magacin)}"
+                oninput="updateQtyLive('${fKey}', 'magacin', this.value)"
+                onkeydown="handleQtyKey(event, '${fKey}', 'magacin')" />
             </td>
             <td class="num">
-              <input id="podrum_${idx}" class="qty-input" type="text" value="${r.podrum}"
-                oninput="updateQtyLive(${idx}, 'podrum', this.value)"
-                onkeydown="handleQtyKey(event, ${idx}, 'podrum')" />
+              <input id="podrum_${fKey}" class="qty-input" type="text" value="${escapeHtml(r.podrum)}"
+                oninput="updateQtyLive('${fKey}', 'podrum', this.value)"
+                onkeydown="handleQtyKey(event, '${fKey}', 'podrum')" />
             </td>
-            <td id="ukupno_${idx}" class="num"><b>${formatNum(r.ukupno, 3)}</b></td>
+            <td id="ukupno_${fKey}" class="num"><b>${formatNum(r.ukupno, 3)}</b></td>
             <td class="num">${formatNum(r.stanje, 3)}</td>
-            <td id="razlika_${idx}" class="num ${diffClass}">${diffRounded}</td>
+            <td id="razlika_${fKey}" class="num ${diffClass}">${diffRounded}</td>
             <td class="num">${formatNum(r.cena, 2)}</td>
-            <td id="vrednost_${idx}" class="num ${diffClass}">${valRounded}</td>
+            <td id="vrednost_${fKey}" class="num ${diffClass}">${valRounded}</td>
+            <td>${r.uneo ? `<span class="user-tag">${escapeHtml(r.uneo)}</span>` : ''}</td>
             <td>
-              <button class="del-btn" tabindex="-1" title="Obriši red" onclick="deleteRow(${idx})">✕</button>
+              <button class="del-btn" tabindex="-1" title="Obriši red" onclick="deleteRow('${fKey}')">✕</button>
             </td>
           </tr>
         `;
       }).join('');
     }
 
-    function updateQtyLive(idx, field, val) {
-      rows[idx][field] = val.trim();
-      saveState();
+    const pendingTimers = {};
+    function updateQtyLive(fKey, field, val) {
+      const rowObj = rows.find(r => r.firebaseKey === fKey);
+      if (rowObj) {
+        rowObj[field] = val.trim();
+      }
 
       const computed = calculateRowMetrics();
       const visibleRows = applyFilterAndSort(computed);
       updateSummaryUI(computed, visibleRows);
 
       computed.forEach(r => {
-        const i = r.origIdx;
+        const k = r.firebaseKey;
         const diffRounded = formatNum(r.razlika, 3);
         const valRounded = formatNum(r.vrednost, 2);
         const diffClass = diffRounded < 0 ? 'diff-neg' : (diffRounded > 0 ? 'diff-pos' : '');
 
-        const ukupnoCell = document.getElementById(`ukupno_${i}`);
-        const razlikaCell = document.getElementById(`razlika_${i}`);
-        const vrednostCell = document.getElementById(`vrednost_${i}`);
+        const ukupnoCell = document.getElementById(`ukupno_${k}`);
+        const razlikaCell = document.getElementById(`razlika_${k}`);
+        const vrednostCell = document.getElementById(`vrednost_${k}`);
 
         if (ukupnoCell) ukupnoCell.innerHTML = `<b>${formatNum(r.ukupno, 3)}</b>`;
         if (razlikaCell) {
@@ -2015,29 +2226,39 @@
           vrednostCell.textContent = valRounded;
         }
       });
+
+      if (currentRowsRef) {
+        const timerKey = `${fKey}_${field}`;
+        clearTimeout(pendingTimers[timerKey]);
+        pendingTimers[timerKey] = setTimeout(() => {
+          currentRowsRef.child(fKey).update({ [field]: val.trim() });
+        }, 180);
+      }
     }
 
-    function handleQtyKey(e, idx, field) {
+    function handleQtyKey(e, fKey, field) {
       if (e.key === 'Enter') {
         e.preventDefault();
-        updateQtyLive(idx, field, e.target.value);
+        const timerKey = `${fKey}_${field}`;
+        clearTimeout(pendingTimers[timerKey]);
+        if (currentRowsRef) {
+          currentRowsRef.child(fKey).update({ [field]: e.target.value.trim() });
+        }
         codeInput.focus();
         codeInput.select();
       }
     }
 
-    function deleteRow(idx) {
-      rows.splice(idx, 1);
-      saveState();
-      renderTable();
+    function deleteRow(fKey) {
+      if (!currentRowsRef) return;
+      currentRowsRef.child(fKey).remove();
     }
 
-    function clearInventory() {
+    async function clearInventory() {
+      if (!selectedPopisId || !currentRowsRef) return;
       if (rows.length === 0) return;
-      if (confirm('Da li sigurno želiš da obrišeš sve stavke iz trenutnog popisa?')) {
-        rows = [];
-        saveState();
-        renderTable();
+      if (confirm(`Da li sigurno želiš da obrišeš sve stavke iz popisa ${selectedPopisId} (na svim računarima)?`)) {
+        await currentRowsRef.remove();
         codeInput.focus();
       }
     }
@@ -2062,6 +2283,7 @@
         razlika: formatNum(r.razlika, 3),
         cena: formatNum(r.cena, 2),
         vrednost: formatNum(r.vrednost, 2),
+        uneo: r.uneo || '',
         za_nalepnice: `<${r.sifra}> ${r.naziv}`
       }));
 
@@ -2079,6 +2301,7 @@
         { wch: 10 },
         { wch: 10 },
         { wch: 12 },
+        { wch: 14 },
         { wch: 52 }
       ];
 
@@ -2086,8 +2309,8 @@
       XLSX.utils.book_append_sheet(wb, ws, 'Popis');
 
       const today = new Date().toISOString().slice(0, 10);
-      const whTag = selectedWarehouseId ? `_Apoteka${selectedWarehouseId}` : '';
-      XLSX.writeFile(wb, `Provera_stanja${whTag}_${today}.xlsx`);
+      const tag = selectedPopisId ? `_${selectedPopisId}` : (selectedWarehouseId ? `_Apoteka${selectedWarehouseId}` : '');
+      XLSX.writeFile(wb, `Popis${tag}_${today}.xlsx`);
     }
 
     function escapeHtml(str) {
@@ -2098,7 +2321,6 @@
         .replace(/"/g, '&quot;');
     }
 
-    // Automatska prijava ako je lozinka već zapamćena u pregledaču
     window.addEventListener('DOMContentLoaded', () => {
       const savedPass = localStorage.getItem(STORAGE_PASS_KEY);
       if (savedPass) {
