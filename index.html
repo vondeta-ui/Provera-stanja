@@ -155,6 +155,11 @@
       background: var(--primary-hover);
     }
 
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     button.btn-secondary {
       background: #fff;
       color: var(--primary);
@@ -1006,6 +1011,10 @@
           🖥️ Desktop
         </button>
 
+        <button type="button" class="btn-secondary" id="refreshStockBtn" onclick="refreshWarehouseStock()" title="Povuci najnoviji lager iz baze i ažuriraj stanje u popisu">
+          🔄 Osveži stanje
+        </button>
+
         <label class="file-label desktop-only" for="importFile" title="Ručno učitavanje tabele samo za tvoj računar">
           📂 Lokalni Excel
         </label>
@@ -1481,6 +1490,82 @@
         renderTable();
       } catch (e) {
         alert('Greška pri učitavanju artikala za Apoteku ' + id + ': ' + e.message);
+      }
+    }
+
+    // --- Osvežavanje lagera i ažuriranje stanja za sve već popisane artikle ---
+    async function refreshWarehouseStock() {
+      if (!vaultRootRef || !selectedWarehouseId) {
+        alert('Prvo izaberi apoteku (Apoteka 1–4) gore.');
+        return;
+      }
+
+      const btn = document.getElementById('refreshStockBtn');
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '⏳ Osvežavam...';
+
+      try {
+        const [metaSnap, itemsSnap] = await Promise.all([
+          vaultRootRef.child(`warehousesMeta/${selectedWarehouseId}`).once('value'),
+          vaultRootRef.child(`warehousesItems/${selectedWarehouseId}`).once('value')
+        ]);
+
+        const meta = metaSnap.val();
+        const items = itemsSnap.val() || [];
+
+        if (!meta || items.length === 0) {
+          alert(`U bazi nema podataka za Apoteku ${selectedWarehouseId}.`);
+          return;
+        }
+
+        warehousesData[selectedWarehouseId] = {
+          updatedAt: meta.updatedAt,
+          count: meta.count,
+          items: items
+        };
+        renderWarehouseCards();
+
+        catalog = items.map(item => ({
+          ...item,
+          searchNorm: normalizeText(`${item.sifra} ${item.naziv}`)
+        }));
+        rebuildCatalogMap();
+        updateCatalogBadge(`Apoteka ${selectedWarehouseId} (${meta.updatedAt})`);
+
+        // Ažuriraj trenutno stanje (i cenu) u svim već unetim redovima u aktivnom popisu
+        let updatedCount = 0;
+        if (currentRowsRef && rows.length > 0) {
+          const updates = {};
+          rows.forEach(r => {
+            const catItem = catalogMap.get(String(r.sifra).trim());
+            if (catItem) {
+              const newStanje = catItem.stanje !== undefined ? catItem.stanje : 0;
+              const newCena = catItem.cena !== undefined ? catItem.cena : r.cena;
+              if (parseNum(r.stanje) !== parseNum(newStanje) || parseNum(r.cena) !== parseNum(newCena)) {
+                updates[`${r.firebaseKey}/stanje`] = newStanje;
+                updates[`${r.firebaseKey}/cena`] = newCena;
+                updatedCount++;
+              }
+            }
+          });
+
+          if (Object.keys(updates).length > 0) {
+            await currentRowsRef.update(updates);
+          }
+        }
+
+        if (selectedPopisId) {
+          alert(`Lager za Apoteku ${selectedWarehouseId} je osvežen (${meta.updatedAt}).\nAžurirano stanje za ${updatedCount} stavki u popisu ${selectedPopisId}.`);
+        } else {
+          alert(`Lager za Apoteku ${selectedWarehouseId} je osvežen (${meta.updatedAt}).`);
+        }
+      } catch (e) {
+        alert('Greška pri osvežavanju lagera: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+        codeInput.focus();
       }
     }
 
