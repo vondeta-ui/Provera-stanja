@@ -7,6 +7,7 @@
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <!-- Firebase SDK (Compat) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <style>
     :root {
@@ -1328,6 +1329,12 @@
       return true;
     }
 
+    async function ensureAnonymousAuth() {
+      if (!firebase.auth().currentUser) {
+        await firebase.auth().signInAnonymously();
+      }
+    }
+
     async function hashPassword(pass) {
       const enc = new TextEncoder().encode('apoteka_salt_' + pass);
       const buf = await crypto.subtle.digest('SHA-256', enc);
@@ -1355,6 +1362,7 @@
       errDiv.style.display = 'none';
 
       try {
+        await ensureAnonymousAuth();
         const hash = await hashPassword(pass);
         const ref = db.ref(`vault_${hash}`);
         const snap = await ref.child('authCheck').once('value');
@@ -1803,6 +1811,7 @@
       btn.textContent = '⏳ Čuvanje u bazu...';
 
       try {
+        await ensureAnonymousAuth();
         const hash = await hashPassword(pass);
         const targetVault = db.ref(`vault_${hash}`);
 
